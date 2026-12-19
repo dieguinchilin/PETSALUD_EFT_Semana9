@@ -1,0 +1,496 @@
+
+{
+  "info": {
+    "_postman_id": "4150c3b5-dd4b-4672-8b37-bc0dd26b84e3",
+    "name": "PETSALUD_EFT_Semana9",
+    "description": "Evaluacion Final Transversal PETSALUD. Pruebas funcionales, seguridad JWT, control de acceso y validaciones de negocio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Registrar usuario",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente Prueba\",\n  \"email\": \"cliente.eft@petsalud.cl\",\n  \"password\": \"{{cliente_password}}\",\n  \"rol\": \"CLIENTE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/usuarios/registro"
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Login JWT",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cliente.eft@petsalud.cl\",\n  \"password\": \"{{cliente_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/login"
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Consulta usuario con JWT",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_08j0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/usuarios/1"
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Acceso sin token",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/usuarios/1"
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Acceso restringido por rol",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_08j0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/usuarios"
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Login con contraseña incorrecta",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cliente.eft@petsalud.cl\",\n  \"password\": \"{{password_incorrecta}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/login"
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Inyecciones SQL",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"' OR '1'='1\",\n  \"password\": \"{{password_incorrecta}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/login"
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Registrar mascota",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ares\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Akita\",\n  \"fechaNacimiento\": \"2020-05-10\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/mascotas/propietario/{{propietario_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Consultar mascota",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_08j0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/mascotas/{{mascota_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Actualizar mascota",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_08j0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ares\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Akita\",\n  \"fechaNacimiento\": \"2020-05-10\",\n  \"sexo\": \"Macho\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/mascotas/{{mascota_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Consultar mascota inexistente",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_08j0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/mascotas/99999"
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Agendar cita veterinaria",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mascotaId\": {{mascota_id}},\n  \"veterinarioId\": {{veterinario_id}},\n  \"fechaHora\": \"{{fecha_cita}}\",\n  \"motivo\": \"Control veterinario general\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/citas"
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Consultar cita veterinaria",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/citas/{{cita_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Validar cita duplicada",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mascotaId\": {{mascota_id}},\n  \"veterinarioId\": {{veterinario_id}},\n  \"fechaHora\": \"{{fecha_cita}}\",\n  \"motivo\": \"Control veterinario general\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/citas"
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Agendar cita con fecha pasada",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mascotaId\": {{mascota_id}},\n  \"veterinarioId\": {{veterinario_id}},\n  \"fechaHora\": \"2025-12-10T10:30:00\",\n  \"motivo\": \"Control veterinario general\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/citas"
+      },
+      "response": []
+    },
+    {
+      "name": "16 - Agendar cita sin motivo",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mascotaId\": {{mascota_id}},\n  \"veterinarioId\": {{veterinario_id}},\n  \"fechaHora\": \"{{fecha_cita_sin_motivo}}\",\n  \"motivo\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/citas"
+      },
+      "response": []
+    },
+    {
+      "name": "17 - Consultar cita inexistente",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_15uf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/citas/99999"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "cliente_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password_incorrecta",
+      "value": "ValorIncorrectoDePrueba",
+      "type": "string"
+    },
+    {
+      "key": "json_web_token_08j0",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "json_web_token_15uf",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "propietario_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "mascota_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "veterinario_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "cita_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "fecha_cita",
+      "value": "2026-12-28T10:30:00",
+      "type": "string"
+    },
+    {
+      "key": "fecha_cita_sin_motivo",
+      "value": "2026-12-29T10:30:00",
+      "type": "string"
+    }
+  ]
+}

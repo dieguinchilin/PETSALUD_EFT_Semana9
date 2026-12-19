@@ -1,0 +1,199 @@
+
+{
+  "info": {
+    "name": "PETSALUD EFT pruebas preliminares",
+    "description": "Pruebas funcionales y de seguridad del sistema PETSALUD EFT Semana 9.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clientePassword",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "fechaHora",
+      "value": "2027-01-15T10:00:00"
+    },
+    {
+      "key": "citaId",
+      "value": "1"
+    },
+    {
+      "key": "mascotaId",
+      "value": "1"
+    },
+    {
+      "key": "veterinarioId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Registro",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/registro",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"cliente@petsalud.cl\", \"password\": \"{{clientePassword}}\", \"nombre\": \"Cliente\", \"rol\": \"CLIENTE\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"cliente@petsalud.cl\", \"password\": \"{{clientePassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('token');",
+              "pm.test('Login exitoso', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (pm.response.code === 200) {",
+              "    const data = pm.response.json();",
+              "    pm.test('Token JWT recibido', function () {",
+              "        pm.expect(data.token).to.be.a('string').and.not.empty;",
+              "    });",
+              "    if (data.token) {",
+              "        pm.collectionVariables.set('token', data.token);",
+              "    }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar citas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/citas",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Agendar",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/citas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"mascotaId\": {{mascotaId}}, \"veterinarioId\": {{veterinarioId}}, \"fechaHora\": \"{{fechaHora}}\", \"motivo\": \"Control\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Expedientes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/expedientes",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cancelar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/citas/{{citaId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
