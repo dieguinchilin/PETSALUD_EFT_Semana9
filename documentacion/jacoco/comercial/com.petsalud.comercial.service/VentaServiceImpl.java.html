@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VentaServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-comercial</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.comercial.service</a> &gt; <span class="el_source">VentaServiceImpl.java</span></div><h1>VentaServiceImpl.java</h1><pre class="source lang-java linenums">package com.petsalud.comercial.service;
+
+import com.petsalud.comercial.entity.Producto;
+import com.petsalud.comercial.entity.Usuario;
+import com.petsalud.comercial.entity.Venta;
+import com.petsalud.comercial.repository.ProductoRepository;
+import com.petsalud.comercial.repository.UsuarioRepository;
+import com.petsalud.comercial.repository.VentaRepository;
+import com.petsalud.comercial.service.VentaService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+<span class="fc" id="L19">public class VentaServiceImpl implements VentaService {</span>
+
+    @Autowired
+    private VentaRepository ventaRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public Venta realizarVenta(Long usuarioId, List&lt;Long&gt; productosIds) {
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        if(productosIds==null || productosIds.isEmpty()) throw new IllegalArgumentException(&quot;Productos obligatorios&quot;);</span>
+<span class="fc" id="L34">        Usuario usuario = usuarioRepository.findById(usuarioId)</span>
+<span class="fc" id="L35">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Usuario no encontrado&quot;));</span>
+
+<span class="fc" id="L37">        List&lt;Producto&gt; productos = productoRepository.findAllById(productosIds);</span>
+
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (productos.size() != productosIds.size()) {</span>
+<span class="fc" id="L40">            throw new IllegalArgumentException(&quot;Algunos productos no fueron encontrados&quot;);</span>
+        }
+
+<span class="fc" id="L43">        BigDecimal total = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (Producto producto : productos) {</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (producto.getStock() &lt;= 0) {</span>
+<span class="fc" id="L46">                throw new IllegalArgumentException(&quot;El producto &quot; + producto.getNombre() + &quot; no tiene stock disponible&quot;);</span>
+            }
+            // Restar stock
+<span class="fc" id="L49">            producto.setStock(producto.getStock() - 1);</span>
+<span class="fc" id="L50">            productoRepository.save(producto);</span>
+
+<span class="fc" id="L52">            total = total.add(producto.getPrecio());</span>
+<span class="fc" id="L53">        }</span>
+
+<span class="fc" id="L55">        Venta venta = Venta.builder()</span>
+<span class="fc" id="L56">                .usuarioId(usuario.getId())</span>
+<span class="fc" id="L57">                .productos(productos)</span>
+<span class="fc" id="L58">                .total(total)</span>
+<span class="fc" id="L59">                .fecha(LocalDateTime.now())</span>
+<span class="fc" id="L60">                .build();</span>
+
+<span class="fc" id="L62">        return ventaRepository.save(venta);</span>
+    }
+
+    @Override
+    public Optional&lt;Venta&gt; obtenerVentaPorId(Long id) {
+<span class="fc" id="L67">        return ventaRepository.findById(id);</span>
+    }
+
+    @Override
+    public List&lt;Venta&gt; listarVentasPorUsuario(Long usuarioId) {
+<span class="fc" id="L72">        return ventaRepository.findByUsuarioId(usuarioId);</span>
+    }
+
+    @Override
+    public List&lt;Venta&gt; listarTodasLasVentas() {
+<span class="fc" id="L77">        return ventaRepository.findAll();</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

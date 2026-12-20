@@ -1,0 +1,9 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+ms-notificaciones,com.petsalud.notificaciones.security,SecurityConfig,14,234,2,2,0,18,2,11,0,11
+ms-notificaciones,com.petsalud.notificaciones.security,Acceso,52,40,12,4,10,11,10,6,2,6
+ms-notificaciones,com.petsalud.notificaciones.repository,UsuarioRepository,71,9,2,0,19,3,5,1,4,1
+ms-notificaciones,com.petsalud.notificaciones.controller,ApiErrors,22,24,1,1,4,3,5,3,4,3
+ms-notificaciones,com.petsalud.notificaciones.controller,NotificacionController,0,227,0,0,0,56,0,11,0,11
+ms-notificaciones,com.petsalud.notificaciones.service,NotificacionServiceImpl,0,71,0,0,0,17,0,9,0,9
+ms-notificaciones,com.petsalud.notificaciones,NotificacionesApplication,5,3,0,0,2,1,1,1,1,1
+ms-notificaciones,com.petsalud.notificaciones.config,OpenApiConfig,0,3,0,0,0,1,0,1,0,1

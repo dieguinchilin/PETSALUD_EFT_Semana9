@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Acceso.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-veterinaria</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.veterinaria.security</a> &gt; <span class="el_source">Acceso.java</span></div><h1>Acceso.java</h1><pre class="source lang-java linenums">package com.petsalud.veterinaria.security;
+
+import com.petsalud.veterinaria.entity.*;
+import com.petsalud.veterinaria.repository.*;
+import org.springframework.stereotype.Component;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+
+@Component
+public class Acceso {
+
+    private final UsuarioRepository usuarios;
+    private final MascotaRepository mascotas;
+
+    public Acceso(UsuarioRepository usuarios,
+<span class="fc" id="L18">                  MascotaRepository mascotas) {</span>
+<span class="fc" id="L19">        this.usuarios = usuarios;</span>
+<span class="fc" id="L20">        this.mascotas = mascotas;</span>
+<span class="fc" id="L21">    }</span>
+
+    private boolean rol(String nombre) {
+<span class="nc" id="L24">        var auth = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        return auth != null &amp;&amp; auth.getAuthorities().stream()</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">            .anyMatch(a -&gt; nombre.equals(a.getAuthority()));</span>
+    }
+
+    public boolean admin() {
+<span class="nc" id="L30">        return rol(&quot;ADMIN&quot;);</span>
+    }
+
+    public boolean propio(Long id) {
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        if (id == null) return false;</span>
+<span class="nc" id="L35">        var auth = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (auth == null) return false;</span>
+
+        try {
+<span class="nc" id="L39">            return usuarios.findById(id)</span>
+<span class="nc" id="L40">                .map(u -&gt; auth.getName().equalsIgnoreCase(u.getEmail()))</span>
+<span class="nc" id="L41">                .orElse(false);</span>
+<span class="nc" id="L42">        } catch (ResponseStatusException e) {</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">            if (e.getStatusCode().value() == 403) return false;</span>
+<span class="nc" id="L44">            throw e;</span>
+        }
+    }
+
+    public void exigir(boolean permitido) {
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (!permitido)</span>
+<span class="nc" id="L50">            throw new AccessDeniedException(&quot;Acceso denegado&quot;);</span>
+<span class="nc" id="L51">    }</span>
+
+    public void usuarioId(Long id) {
+<span class="nc bnc" id="L54" title="All 4 branches missed.">        exigir(admin() || propio(id));</span>
+<span class="nc" id="L55">    }</span>
+
+    public void veterinarioId(Long id) {
+<span class="nc bnc" id="L58" title="All 6 branches missed.">        exigir(admin() || (rol(&quot;VETERINARIO&quot;) &amp;&amp; propio(id)));</span>
+<span class="nc" id="L59">    }</span>
+
+    public boolean mascota(Mascota m) {
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        return m != null &amp;&amp;</span>
+<span class="nc bnc" id="L63" title="All 4 branches missed.">            (admin() || propio(m.getPropietarioId()));</span>
+    }
+
+    public void mascotaId(Long id) {
+<span class="nc" id="L67">        var m = mascotas.findById(id).orElseThrow(</span>
+<span class="nc" id="L68">            () -&gt; new ResponseStatusException(</span>
+                HttpStatus.NOT_FOUND, &quot;Mascota no encontrada&quot;));
+<span class="nc" id="L70">        exigir(mascota(m));</span>
+<span class="nc" id="L71">    }</span>
+
+    public boolean cita(Cita c) {
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        return c != null &amp;&amp;</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">            (admin() ||</span>
+<span class="nc bnc" id="L76" title="All 4 branches missed.">             (rol(&quot;VETERINARIO&quot;) &amp;&amp; propio(c.getVeterinarioId())) ||</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">             mascota(c.getMascota()));</span>
+    }
+
+    public boolean expediente(ExpedienteMedico e) {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        return e != null &amp;&amp;</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            (admin() ||</span>
+<span class="nc bnc" id="L83" title="All 4 branches missed.">             (rol(&quot;VETERINARIO&quot;) &amp;&amp; propio(e.getVeterinarioId())) ||</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">             mascota(e.getMascota()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-usuarios</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.usuarios.controller</a> &gt; <span class="el_source">UsuarioController.java</span></div><h1>UsuarioController.java</h1><pre class="source lang-java linenums">
+package com.petsalud.usuarios.controller;
+
+import com.petsalud.usuarios.entity.Usuario;
+import com.petsalud.usuarios.service.UsuarioService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name=&quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/usuarios&quot;)
+@Tag(
+    name = &quot;Usuarios&quot;,
+    description = &quot;Gestion de usuarios de PETSALUD&quot;
+)
+<span class="fc" id="L31">public class UsuarioController {</span>
+    @Autowired private com.petsalud.usuarios.security.Acceso acceso;
+    @Autowired private com.petsalud.usuarios.repository.UsuarioRepository accesoRepo;
+<span class="fc" id="L34">    private void verificarId(Long id){var recurso=accesoRepo.findById(id).orElseThrow(()-&gt;new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND)); acceso.exigir(acceso.usuario(recurso));}</span>
+
+    @Autowired
+    private UsuarioService usuarioService;
+
+    @Operation(
+        summary = &quot;Registrar usuario&quot;,
+        description = &quot;Registra un nuevo usuario en el sistema&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;201&quot;,
+        description = &quot;Usuario registrado correctamente&quot;
+    )
+    @PostMapping(&quot;/registro&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Usuario&gt;&gt; registrarUsuario(
+            @RequestBody Usuario usuario) {
+
+<span class="fc" id="L51">        Usuario nuevoUsuario =</span>
+<span class="fc" id="L52">                usuarioService.registrarUsuario(usuario);</span>
+
+<span class="fc" id="L54">        var modelo = crearModelo(nuevoUsuario);</span>
+<span class="fc" id="L55">        return ResponseEntity.created(modelo.getRequiredLink(&quot;self&quot;).toUri()).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar usuario por ID&quot;,
+        description = &quot;Obtiene los datos de un usuario registrado&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Usuario encontrado&quot;
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Usuario no encontrado&quot;
+        )
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Usuario&gt;&gt; obtenerUsuarioPorId(
+            @Parameter(description = &quot;ID del usuario&quot;)
+            @PathVariable Long id) {
+<span class="fc" id="L76">        verificarId(id);</span>
+
+<span class="fc" id="L78">        return usuarioService.obtenerUsuarioPorId(id)</span>
+<span class="fc" id="L79">                .map(usuario -&gt;</span>
+<span class="fc" id="L80">                        ResponseEntity.ok(crearModelo(usuario)))</span>
+<span class="fc" id="L81">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Actualizar usuario&quot;,
+        description = &quot;Modifica los datos de un usuario existente&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Usuario actualizado correctamente&quot;
+    )
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Usuario&gt;&gt; actualizarUsuario(
+            @Parameter(description = &quot;ID del usuario&quot;)
+            @PathVariable Long id,
+            @RequestBody Usuario usuario) {
+<span class="fc" id="L97">        verificarId(id);</span>
+
+<span class="fc" id="L99">        Usuario usuarioActualizado =</span>
+<span class="fc" id="L100">                usuarioService.actualizarUsuario(id, usuario);</span>
+
+<span class="fc" id="L102">        return ResponseEntity.ok(crearModelo(usuarioActualizado));</span>
+    }
+
+    @Operation(
+        summary = &quot;Eliminar usuario&quot;,
+        description = &quot;Elimina un usuario registrado en el sistema&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;204&quot;,
+        description = &quot;Usuario eliminado correctamente&quot;
+    )
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarUsuario(
+            @Parameter(description = &quot;ID del usuario&quot;)
+            @PathVariable Long id) {
+<span class="fc" id="L117">        verificarId(id);</span>
+
+<span class="fc" id="L119">        usuarioService.eliminarUsuario(id);</span>
+
+<span class="fc" id="L121">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar usuarios&quot;,
+        description = &quot;Obtiene el listado de usuarios registrados&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Usuario&gt;&gt;&gt; listarUsuarios() {
+
+<span class="fc" id="L135">        List&lt;EntityModel&lt;Usuario&gt;&gt; usuarios =</span>
+<span class="fc" id="L136">                usuarioService.listarUsuarios()</span>
+<span class="fc" id="L137">                        .stream()</span>
+<span class="fc" id="L138">                        .map(this::crearModelo)</span>
+<span class="fc" id="L139">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L141">        return ResponseEntity.ok(</span>
+<span class="fc" id="L142">                CollectionModel.of(</span>
+                        usuarios,
+<span class="fc" id="L144">                        linkTo(methodOn(UsuarioController.class)</span>
+<span class="fc" id="L145">                                .listarUsuarios())</span>
+<span class="fc" id="L146">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    // Generacion de enlaces HATEOAS
+    private EntityModel&lt;Usuario&gt; crearModelo(Usuario usuario) {
+
+<span class="fc" id="L154">        return EntityModel.of(</span>
+                usuario,
+
+<span class="fc" id="L157">                linkTo(methodOn(UsuarioController.class)</span>
+<span class="fc" id="L158">                        .obtenerUsuarioPorId(usuario.getId()))</span>
+<span class="fc" id="L159">                        .withSelfRel(),</span>
+
+<span class="fc" id="L161">                linkTo(methodOn(UsuarioController.class)</span>
+<span class="fc" id="L162">                        .actualizarUsuario(usuario.getId(), null))</span>
+<span class="fc" id="L163">                        .withRel(&quot;actualizar&quot;),</span>
+
+<span class="fc" id="L165">                linkTo(methodOn(UsuarioController.class)</span>
+<span class="fc" id="L166">                        .eliminarUsuario(usuario.getId()))</span>
+<span class="fc" id="L167">                        .withRel(&quot;eliminar&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-comercial</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.comercial.controller</a> &gt; <span class="el_source">ProductoController.java</span></div><h1>ProductoController.java</h1><pre class="source lang-java linenums">package com.petsalud.comercial.controller;
+
+import com.petsalud.comercial.dto.ProductoDTO;
+import com.petsalud.comercial.entity.Producto;
+import com.petsalud.comercial.service.ProductoService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = &quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/productos&quot;)
+@Tag(
+    name = &quot;Productos&quot;,
+    description = &quot;Gestion de productos e inventario de PETSALUD&quot;
+)
+<span class="fc" id="L30">public class ProductoController {</span>
+
+    @Autowired
+    private ProductoService productoService;
+
+    @Operation(
+        summary = &quot;Agregar producto&quot;,
+        description = &quot;Registra un nuevo producto en el inventario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;201&quot;,
+        description = &quot;Producto registrado correctamente&quot;
+    )
+    @PostMapping
+    public ResponseEntity&lt;EntityModel&lt;Producto&gt;&gt; agregarProducto(
+            @RequestBody ProductoDTO productoDTO) {
+
+<span class="fc" id="L47">        Producto nuevoProducto =</span>
+<span class="fc" id="L48">                productoService.agregarProducto(</span>
+<span class="fc" id="L49">                        productoDTO.convertirAEntidad());</span>
+
+<span class="fc" id="L51">        var modelo = crearModelo(nuevoProducto);</span>
+
+<span class="fc" id="L53">        return ResponseEntity.created(</span>
+<span class="fc" id="L54">                modelo.getRequiredLink(&quot;self&quot;).toUri()</span>
+<span class="fc" id="L55">        ).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar producto por ID&quot;,
+        description = &quot;Obtiene los datos de un producto registrado&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Producto encontrado&quot;
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Producto no encontrado&quot;
+        )
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Producto&gt;&gt; obtenerProductoPorId(
+            @Parameter(description = &quot;ID del producto&quot;)
+            @PathVariable Long id) {
+
+<span class="fc" id="L77">        return productoService.obtenerProductoPorId(id)</span>
+<span class="fc" id="L78">                .map(producto -&gt;</span>
+<span class="fc" id="L79">                        ResponseEntity.ok(crearModelo(producto)))</span>
+<span class="fc" id="L80">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Actualizar producto&quot;,
+        description = &quot;Modifica los datos de un producto existente&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Producto actualizado correctamente&quot;
+    )
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Producto&gt;&gt; actualizarProducto(
+            @PathVariable Long id,
+            @RequestBody ProductoDTO productoDTO) {
+
+<span class="fc" id="L96">        Producto productoActualizado =</span>
+<span class="fc" id="L97">                productoService.actualizarProducto(</span>
+                        id,
+<span class="fc" id="L99">                        productoDTO.convertirAEntidad());</span>
+
+<span class="fc" id="L101">        return ResponseEntity.ok(</span>
+<span class="fc" id="L102">                crearModelo(productoActualizado));</span>
+    }
+
+    @Operation(
+        summary = &quot;Eliminar producto&quot;,
+        description = &quot;Elimina un producto del inventario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;204&quot;,
+        description = &quot;Producto eliminado correctamente&quot;
+    )
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarProducto(
+            @PathVariable Long id) {
+
+<span class="fc" id="L117">        productoService.eliminarProducto(id);</span>
+
+<span class="fc" id="L119">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar productos&quot;,
+        description = &quot;Obtiene todos los productos del inventario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Producto&gt;&gt;&gt; listarProductos() {
+
+<span class="fc" id="L133">        List&lt;EntityModel&lt;Producto&gt;&gt; productos =</span>
+<span class="fc" id="L134">                productoService.listarProductos()</span>
+<span class="fc" id="L135">                        .stream()</span>
+<span class="fc" id="L136">                        .map(this::crearModelo)</span>
+<span class="fc" id="L137">                        .toList();</span>
+
+<span class="fc" id="L139">        return ResponseEntity.ok(</span>
+<span class="fc" id="L140">                CollectionModel.of(</span>
+                        productos,
+<span class="fc" id="L142">                        linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L143">                                .listarProductos())</span>
+<span class="fc" id="L144">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Listar productos por categoria&quot;,
+        description = &quot;Filtra los productos segun su categoria&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping(&quot;/categoria&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Producto&gt;&gt;&gt; listarProductosPorCategoria(
+            @Parameter(
+                description = &quot;Categoria del producto&quot;,
+                example = &quot;Alimentos&quot;
+            )
+            @RequestParam String categoria) {
+
+<span class="fc" id="L165">        List&lt;EntityModel&lt;Producto&gt;&gt; productos =</span>
+<span class="fc" id="L166">                productoService.listarProductosPorCategoria(categoria)</span>
+<span class="fc" id="L167">                        .stream()</span>
+<span class="fc" id="L168">                        .map(this::crearModelo)</span>
+<span class="fc" id="L169">                        .toList();</span>
+
+<span class="fc" id="L171">        return ResponseEntity.ok(</span>
+<span class="fc" id="L172">                CollectionModel.of(</span>
+                        productos,
+
+<span class="fc" id="L175">                        linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L176">                                .listarProductosPorCategoria(categoria))</span>
+<span class="fc" id="L177">                                .withSelfRel(),</span>
+
+<span class="fc" id="L179">                        linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L180">                                .listarProductos())</span>
+<span class="fc" id="L181">                                .withRel(&quot;todos&quot;)</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Consultar productos con stock bajo&quot;,
+        description = &quot;Obtiene productos con existencias reducidas&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping(&quot;/stock-bajo&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Producto&gt;&gt;&gt; listarProductosConStockBajo(
+            @Parameter(
+                description = &quot;Cantidad de referencia&quot;,
+                example = &quot;5&quot;
+            )
+            @RequestParam Integer cantidad) {
+
+<span class="fc" id="L202">        List&lt;EntityModel&lt;Producto&gt;&gt; productos =</span>
+<span class="fc" id="L203">                productoService.listarProductosConStockBajo(cantidad)</span>
+<span class="fc" id="L204">                        .stream()</span>
+<span class="fc" id="L205">                        .map(this::crearModelo)</span>
+<span class="fc" id="L206">                        .toList();</span>
+
+<span class="fc" id="L208">        return ResponseEntity.ok(</span>
+<span class="fc" id="L209">                CollectionModel.of(</span>
+                        productos,
+
+<span class="fc" id="L212">                        linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L213">                                .listarProductosConStockBajo(cantidad))</span>
+<span class="fc" id="L214">                                .withSelfRel(),</span>
+
+<span class="fc" id="L216">                        linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L217">                                .listarProductos())</span>
+<span class="fc" id="L218">                                .withRel(&quot;todos&quot;)</span>
+                )
+        );
+    }
+
+    // Generacion de enlaces HATEOAS
+    private EntityModel&lt;Producto&gt; crearModelo(Producto producto) {
+
+<span class="fc" id="L226">        return EntityModel.of(</span>
+                producto,
+
+<span class="fc" id="L229">                linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L230">                        .obtenerProductoPorId(producto.getId()))</span>
+<span class="fc" id="L231">                        .withSelfRel(),</span>
+
+<span class="fc" id="L233">                linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L234">                        .actualizarProducto(producto.getId(), null))</span>
+<span class="fc" id="L235">                        .withRel(&quot;actualizar&quot;),</span>
+
+<span class="fc" id="L237">                linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L238">                        .eliminarProducto(producto.getId()))</span>
+<span class="fc" id="L239">                        .withRel(&quot;eliminar&quot;),</span>
+
+<span class="fc" id="L241">                linkTo(methodOn(ProductoController.class)</span>
+<span class="fc" id="L242">                        .listarProductos())</span>
+<span class="fc" id="L243">                        .withRel(&quot;productos&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

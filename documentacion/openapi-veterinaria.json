@@ -1,0 +1,1112 @@
+﻿{
+    "openapi":  "3.0.1",
+    "info":  {
+                 "title":  "PETSALUD EFT",
+                 "version":  "9"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8081",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Expedientes medicos",
+                     "description":  "Gestion de expedientes medicos de PETSALUD"
+                 },
+                 {
+                     "name":  "Citas",
+                     "description":  "Gestion de citas veterinarias de PETSALUD"
+                 },
+                 {
+                     "name":  "Mascotas",
+                     "description":  "API para la gestion de mascotas de la clinica PETSALUD"
+                 }
+             ],
+    "paths":  {
+                  "/api/mascotas/{id}":  {
+                                             "get":  {
+                                                         "tags":  [
+                                                                      "Mascotas"
+                                                                  ],
+                                                         "summary":  "Consultar mascota por ID",
+                                                         "description":  "Obtiene la informacion de una mascota mediante su identificador",
+                                                         "operationId":  "obtenerMascotaPorId",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "responses":  {
+                                                                           "401":  {
+                                                                                       "description":  "Usuario no autenticado",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Mascota no encontrada",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   },
+                                                                           "200":  {
+                                                                                       "description":  "Mascota encontrada",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   }
+                                                                       },
+                                                         "security":  [
+                                                                          {
+                                                                              "bearerAuth":  [
+
+                                                                                             ]
+                                                                          }
+                                                                      ]
+                                                     },
+                                             "put":  {
+                                                         "tags":  [
+                                                                      "Mascotas"
+                                                                  ],
+                                                         "summary":  "Actualizar mascota",
+                                                         "description":  "Modifica la informacion de una mascota registrada",
+                                                         "operationId":  "actualizarMascota",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "requestBody":  {
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/Mascota"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         },
+                                                                             "required":  true
+                                                                         },
+                                                         "responses":  {
+                                                                           "401":  {
+                                                                                       "description":  "Usuario no autenticado",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   },
+                                                                           "200":  {
+                                                                                       "description":  "Mascota actualizada",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   }
+                                                                       },
+                                                         "security":  [
+                                                                          {
+                                                                              "bearerAuth":  [
+
+                                                                                             ]
+                                                                          }
+                                                                      ]
+                                                     },
+                                             "delete":  {
+                                                            "tags":  [
+                                                                         "Mascotas"
+                                                                     ],
+                                                            "summary":  "Eliminar mascota",
+                                                            "description":  "Elimina una mascota mediante su identificador",
+                                                            "operationId":  "eliminarMascota",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "401":  {
+                                                                                          "description":  "Usuario no autenticado"
+                                                                                      },
+                                                                              "204":  {
+                                                                                          "description":  "Mascota eliminada"
+                                                                                      }
+                                                                          },
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ]
+                                                        }
+                                         },
+                  "/api/citas/{id}/estado":  {
+                                                 "put":  {
+                                                             "tags":  [
+                                                                          "Citas"
+                                                                      ],
+                                                             "summary":  "Actualizar estado de cita",
+                                                             "description":  "Modifica el estado de una cita existente",
+                                                             "operationId":  "actualizarEstadoCita",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "id",
+                                                                                    "in":  "path",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int64"
+                                                                                               }
+                                                                                },
+                                                                                {
+                                                                                    "name":  "estado",
+                                                                                    "in":  "query",
+                                                                                    "description":  "Nuevo estado de la cita",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "string"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "Estado actualizado",
+                                                                                           "content":  {
+                                                                                                           "*/*":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "$ref":  "#/components/schemas/EntityModelCita"
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                                       }
+                                                                                       }
+                                                                           },
+                                                             "security":  [
+                                                                              {
+                                                                                  "bearerAuth":  [
+
+                                                                                                 ]
+                                                                              }
+                                                                          ]
+                                                         }
+                                             },
+                  "/api/mascotas/propietario/{propietarioId}":  {
+                                                                    "get":  {
+                                                                                "tags":  [
+                                                                                             "Mascotas"
+                                                                                         ],
+                                                                                "summary":  "Listar mascotas por propietario",
+                                                                                "description":  "Obtiene todas las mascotas asociadas a un propietario",
+                                                                                "operationId":  "listarMascotasPorPropietario",
+                                                                                "parameters":  [
+                                                                                                   {
+                                                                                                       "name":  "propietarioId",
+                                                                                                       "in":  "path",
+                                                                                                       "required":  true,
+                                                                                                       "schema":  {
+                                                                                                                      "type":  "integer",
+                                                                                                                      "format":  "int64"
+                                                                                                                  }
+                                                                                                   }
+                                                                                               ],
+                                                                                "responses":  {
+                                                                                                  "401":  {
+                                                                                                              "description":  "Usuario no autenticado",
+                                                                                                              "content":  {
+                                                                                                                              "*/*":  {
+                                                                                                                                          "schema":  {
+                                                                                                                                                         "$ref":  "#/components/schemas/CollectionModelEntityModelMascota"
+                                                                                                                                                     }
+                                                                                                                                      }
+                                                                                                                          }
+                                                                                                          },
+                                                                                                  "200":  {
+                                                                                                              "description":  "Listado obtenido correctamente",
+                                                                                                              "content":  {
+                                                                                                                              "*/*":  {
+                                                                                                                                          "schema":  {
+                                                                                                                                                         "$ref":  "#/components/schemas/CollectionModelEntityModelMascota"
+                                                                                                                                                     }
+                                                                                                                                      }
+                                                                                                                          }
+                                                                                                          }
+                                                                                              },
+                                                                                "security":  [
+                                                                                                 {
+                                                                                                     "bearerAuth":  [
+
+                                                                                                                    ]
+                                                                                                 }
+                                                                                             ]
+                                                                            },
+                                                                    "post":  {
+                                                                                 "tags":  [
+                                                                                              "Mascotas"
+                                                                                          ],
+                                                                                 "summary":  "Registrar mascota",
+                                                                                 "description":  "Registra una nueva mascota asociada a un propietario",
+                                                                                 "operationId":  "registrarMascota",
+                                                                                 "parameters":  [
+                                                                                                    {
+                                                                                                        "name":  "propietarioId",
+                                                                                                        "in":  "path",
+                                                                                                        "required":  true,
+                                                                                                        "schema":  {
+                                                                                                                       "type":  "integer",
+                                                                                                                       "format":  "int64"
+                                                                                                                   }
+                                                                                                    }
+                                                                                                ],
+                                                                                 "requestBody":  {
+                                                                                                     "content":  {
+                                                                                                                     "application/json":  {
+                                                                                                                                              "schema":  {
+                                                                                                                                                             "$ref":  "#/components/schemas/Mascota"
+                                                                                                                                                         }
+                                                                                                                                          }
+                                                                                                                 },
+                                                                                                     "required":  true
+                                                                                                 },
+                                                                                 "responses":  {
+                                                                                                   "401":  {
+                                                                                                               "description":  "Usuario no autenticado",
+                                                                                                               "content":  {
+                                                                                                                               "*/*":  {
+                                                                                                                                           "schema":  {
+                                                                                                                                                          "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                                                      }
+                                                                                                                                       }
+                                                                                                                           }
+                                                                                                           },
+                                                                                                   "201":  {
+                                                                                                               "description":  "Mascota registrada correctamente",
+                                                                                                               "content":  {
+                                                                                                                               "*/*":  {
+                                                                                                                                           "schema":  {
+                                                                                                                                                          "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                                                      }
+                                                                                                                                       }
+                                                                                                                           }
+                                                                                                           },
+                                                                                                   "400":  {
+                                                                                                               "description":  "Solicitud incorrecta",
+                                                                                                               "content":  {
+                                                                                                                               "*/*":  {
+                                                                                                                                           "schema":  {
+                                                                                                                                                          "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                                                      }
+                                                                                                                                       }
+                                                                                                                           }
+                                                                                                           }
+                                                                                               },
+                                                                                 "security":  [
+                                                                                                  {
+                                                                                                      "bearerAuth":  [
+
+                                                                                                                     ]
+                                                                                                  }
+                                                                                              ]
+                                                                             }
+                                                                },
+                  "/api/expedientes":  {
+                                           "get":  {
+                                                       "tags":  [
+                                                                    "Expedientes medicos"
+                                                                ],
+                                                       "operationId":  "listarExpedientes",
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "OK",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "$ref":  "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 }
+                                                                     },
+                                                       "security":  [
+                                                                        {
+                                                                            "bearerAuth":  [
+
+                                                                                           ]
+                                                                        }
+                                                                    ]
+                                                   },
+                                           "post":  {
+                                                        "tags":  [
+                                                                     "Expedientes medicos"
+                                                                 ],
+                                                        "summary":  "Agregar registro medico",
+                                                        "description":  "Registra una nueva atencion veterinaria para una mascota",
+                                                        "operationId":  "agregarRegistro",
+                                                        "parameters":  [
+                                                                           {
+                                                                               "name":  "mascotaId",
+                                                                               "in":  "query",
+                                                                               "description":  "ID de la mascota",
+                                                                               "required":  true,
+                                                                               "schema":  {
+                                                                                              "type":  "integer",
+                                                                                              "format":  "int64"
+                                                                                          }
+                                                                           },
+                                                                           {
+                                                                               "name":  "veterinarioId",
+                                                                               "in":  "query",
+                                                                               "description":  "ID del veterinario",
+                                                                               "required":  true,
+                                                                               "schema":  {
+                                                                                              "type":  "integer",
+                                                                                              "format":  "int64"
+                                                                                          }
+                                                                           }
+                                                                       ],
+                                                        "requestBody":  {
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "$ref":  "#/components/schemas/ExpedienteMedico"
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        },
+                                                                            "required":  true
+                                                                        },
+                                                        "responses":  {
+                                                                          "201":  {
+                                                                                      "description":  "Registro creado correctamente",
+                                                                                      "content":  {
+                                                                                                      "*/*":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/EntityModelExpedienteMedico"
+                                                                                                                             }
+                                                                                                              }
+                                                                                                  }
+                                                                                  }
+                                                                      },
+                                                        "security":  [
+                                                                         {
+                                                                             "bearerAuth":  [
+
+                                                                                            ]
+                                                                         }
+                                                                     ]
+                                                    }
+                                       },
+                  "/api/citas":  {
+                                     "get":  {
+                                                 "tags":  [
+                                                              "Citas"
+                                                          ],
+                                                 "operationId":  "listarCitas",
+                                                 "responses":  {
+                                                                   "200":  {
+                                                                               "description":  "OK",
+                                                                               "content":  {
+                                                                                               "*/*":  {
+                                                                                                           "schema":  {
+                                                                                                                          "$ref":  "#/components/schemas/CollectionModelEntityModelCita"
+                                                                                                                      }
+                                                                                                       }
+                                                                                           }
+                                                                           }
+                                                               },
+                                                 "security":  [
+                                                                  {
+                                                                      "bearerAuth":  [
+
+                                                                                     ]
+                                                                  }
+                                                              ]
+                                             },
+                                     "post":  {
+                                                  "tags":  [
+                                                               "Citas"
+                                                           ],
+                                                  "summary":  "Agendar cita",
+                                                  "description":  "Registra una nueva cita para una mascota con un veterinario",
+                                                  "operationId":  "agendarCita",
+                                                  "requestBody":  {
+                                                                      "content":  {
+                                                                                      "application/json":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/SolicitudCita"
+                                                                                                                          }
+                                                                                                           }
+                                                                                  },
+                                                                      "required":  true
+                                                                  },
+                                                  "responses":  {
+                                                                    "200":  {
+                                                                                "description":  "Cita registrada correctamente",
+                                                                                "content":  {
+                                                                                                "*/*":  {
+                                                                                                            "schema":  {
+                                                                                                                           "$ref":  "#/components/schemas/EntityModelCita"
+                                                                                                                       }
+                                                                                                        }
+                                                                                            }
+                                                                            }
+                                                                },
+                                                  "security":  [
+                                                                   {
+                                                                       "bearerAuth":  [
+
+                                                                                      ]
+                                                                   }
+                                                               ]
+                                              }
+                                 },
+                  "/api/expedientes/{id}":  {
+                                                "get":  {
+                                                            "tags":  [
+                                                                         "Expedientes medicos"
+                                                                     ],
+                                                            "summary":  "Consultar expediente por ID",
+                                                            "description":  "Obtiene un registro medico especifico",
+                                                            "operationId":  "obtenerRegistroPorId",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "description":  "ID del expediente",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Registro encontrado",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/EntityModelExpedienteMedico"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Registro no encontrado",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/EntityModelExpedienteMedico"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      }
+                                                                          },
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ]
+                                                        },
+                                                "delete":  {
+                                                               "tags":  [
+                                                                            "Expedientes medicos"
+                                                                        ],
+                                                               "summary":  "Eliminar registro medico",
+                                                               "description":  "Elimina un expediente medico registrado",
+                                                               "operationId":  "eliminarRegistro",
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "name":  "id",
+                                                                                      "in":  "path",
+                                                                                      "required":  true,
+                                                                                      "schema":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 }
+                                                                                  }
+                                                                              ],
+                                                               "responses":  {
+                                                                                 "204":  {
+                                                                                             "description":  "Registro eliminado correctamente"
+                                                                                         }
+                                                                             },
+                                                               "security":  [
+                                                                                {
+                                                                                    "bearerAuth":  [
+
+                                                                                                   ]
+                                                                                }
+                                                                            ]
+                                                           }
+                                            },
+                  "/api/expedientes/mascota/{mascotaId}":  {
+                                                               "get":  {
+                                                                           "tags":  [
+                                                                                        "Expedientes medicos"
+                                                                                    ],
+                                                                           "summary":  "Listar expedientes por mascota",
+                                                                           "description":  "Obtiene el historial medico de una mascota",
+                                                                           "operationId":  "listarRegistrosPorMascota",
+                                                                           "parameters":  [
+                                                                                              {
+                                                                                                  "name":  "mascotaId",
+                                                                                                  "in":  "path",
+                                                                                                  "description":  "ID de la mascota",
+                                                                                                  "required":  true,
+                                                                                                  "schema":  {
+                                                                                                                 "type":  "integer",
+                                                                                                                 "format":  "int64"
+                                                                                                             }
+                                                                                              }
+                                                                                          ],
+                                                                           "responses":  {
+                                                                                             "200":  {
+                                                                                                         "description":  "Historial medico obtenido",
+                                                                                                         "content":  {
+                                                                                                                         "*/*":  {
+                                                                                                                                     "schema":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                                     }
+                                                                                                     }
+                                                                                         },
+                                                                           "security":  [
+                                                                                            {
+                                                                                                "bearerAuth":  [
+
+                                                                                                               ]
+                                                                                            }
+                                                                                        ]
+                                                                       }
+                                                           },
+                  "/api/citas/{id}":  {
+                                          "get":  {
+                                                      "tags":  [
+                                                                   "Citas"
+                                                               ],
+                                                      "summary":  "Consultar cita por ID",
+                                                      "description":  "Obtiene los datos de una cita veterinaria",
+                                                      "operationId":  "obtenerCitaPorId",
+                                                      "parameters":  [
+                                                                         {
+                                                                             "name":  "id",
+                                                                             "in":  "path",
+                                                                             "description":  "ID de la cita",
+                                                                             "required":  true,
+                                                                             "schema":  {
+                                                                                            "type":  "integer",
+                                                                                            "format":  "int64"
+                                                                                        }
+                                                                         }
+                                                                     ],
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "Cita encontrada",
+                                                                                    "content":  {
+                                                                                                    "*/*":  {
+                                                                                                                "schema":  {
+                                                                                                                               "$ref":  "#/components/schemas/EntityModelCita"
+                                                                                                                           }
+                                                                                                            }
+                                                                                                }
+                                                                                },
+                                                                        "404":  {
+                                                                                    "description":  "Cita no encontrada",
+                                                                                    "content":  {
+                                                                                                    "*/*":  {
+                                                                                                                "schema":  {
+                                                                                                                               "$ref":  "#/components/schemas/EntityModelCita"
+                                                                                                                           }
+                                                                                                            }
+                                                                                                }
+                                                                                }
+                                                                    },
+                                                      "security":  [
+                                                                       {
+                                                                           "bearerAuth":  [
+
+                                                                                          ]
+                                                                       }
+                                                                   ]
+                                                  },
+                                          "delete":  {
+                                                         "tags":  [
+                                                                      "Citas"
+                                                                  ],
+                                                         "summary":  "Cancelar cita",
+                                                         "description":  "Cancela una cita veterinaria registrada",
+                                                         "operationId":  "cancelarCita",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "responses":  {
+                                                                           "204":  {
+                                                                                       "description":  "Cita cancelada correctamente"
+                                                                                   }
+                                                                       },
+                                                         "security":  [
+                                                                          {
+                                                                              "bearerAuth":  [
+
+                                                                                             ]
+                                                                          }
+                                                                      ]
+                                                     }
+                                      },
+                  "/api/citas/veterinario/{veterinarioId}":  {
+                                                                 "get":  {
+                                                                             "tags":  [
+                                                                                          "Citas"
+                                                                                      ],
+                                                                             "summary":  "Listar citas por veterinario",
+                                                                             "description":  "Obtiene las citas asignadas a un veterinario",
+                                                                             "operationId":  "listarCitasPorVeterinario",
+                                                                             "parameters":  [
+                                                                                                {
+                                                                                                    "name":  "veterinarioId",
+                                                                                                    "in":  "path",
+                                                                                                    "required":  true,
+                                                                                                    "schema":  {
+                                                                                                                   "type":  "integer",
+                                                                                                                   "format":  "int64"
+                                                                                                               }
+                                                                                                }
+                                                                                            ],
+                                                                             "responses":  {
+                                                                                               "200":  {
+                                                                                                           "description":  "Listado obtenido",
+                                                                                                           "content":  {
+                                                                                                                           "*/*":  {
+                                                                                                                                       "schema":  {
+                                                                                                                                                      "$ref":  "#/components/schemas/CollectionModelEntityModelCita"
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                                       }
+                                                                                                       }
+                                                                                           },
+                                                                             "security":  [
+                                                                                              {
+                                                                                                  "bearerAuth":  [
+
+                                                                                                                 ]
+                                                                                              }
+                                                                                          ]
+                                                                         }
+                                                             },
+                  "/api/citas/mascota/{mascotaId}":  {
+                                                         "get":  {
+                                                                     "tags":  [
+                                                                                  "Citas"
+                                                                              ],
+                                                                     "summary":  "Listar citas por mascota",
+                                                                     "description":  "Obtiene las citas asociadas a una mascota",
+                                                                     "operationId":  "listarCitasPorMascota",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "mascotaId",
+                                                                                            "in":  "path",
+                                                                                            "required":  true,
+                                                                                            "schema":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "format":  "int64"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "responses":  {
+                                                                                       "200":  {
+                                                                                                   "description":  "Listado obtenido",
+                                                                                                   "content":  {
+                                                                                                                   "*/*":  {
+                                                                                                                               "schema":  {
+                                                                                                                                              "$ref":  "#/components/schemas/CollectionModelEntityModelCita"
+                                                                                                                                          }
+                                                                                                                           }
+                                                                                                               }
+                                                                                               }
+                                                                                   },
+                                                                     "security":  [
+                                                                                      {
+                                                                                          "bearerAuth":  [
+
+                                                                                                         ]
+                                                                                      }
+                                                                                  ]
+                                                                 }
+                                                     },
+                  "/api/citas/entre-fechas":  {
+                                                  "get":  {
+                                                              "tags":  [
+                                                                           "Citas"
+                                                                       ],
+                                                              "summary":  "Listar citas entre fechas",
+                                                              "description":  "Consulta las citas dentro de un periodo determinado",
+                                                              "operationId":  "listarCitasEntreFechas",
+                                                              "parameters":  [
+                                                                                 {
+                                                                                     "name":  "inicio",
+                                                                                     "in":  "query",
+                                                                                     "required":  true,
+                                                                                     "schema":  {
+                                                                                                    "type":  "string"
+                                                                                                },
+                                                                                     "example":  "2026-12-01T00:00:00"
+                                                                                 },
+                                                                                 {
+                                                                                     "name":  "fin",
+                                                                                     "in":  "query",
+                                                                                     "required":  true,
+                                                                                     "schema":  {
+                                                                                                    "type":  "string"
+                                                                                                },
+                                                                                     "example":  "2026-12-31T23:59:59"
+                                                                                 }
+                                                                             ],
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Listado obtenido",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/CollectionModelEntityModelCita"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        }
+                                                                            },
+                                                              "security":  [
+                                                                               {
+                                                                                   "bearerAuth":  [
+
+                                                                                                  ]
+                                                                               }
+                                                                           ]
+                                                          }
+                                              }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "Mascota":  {
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "type":  "integer",
+                                                                                     "format":  "int64"
+                                                                                 },
+                                                                          "nombre":  {
+                                                                                         "type":  "string"
+                                                                                     },
+                                                                          "especie":  {
+                                                                                          "type":  "string"
+                                                                                      },
+                                                                          "raza":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                          "fechaNacimiento":  {
+                                                                                                  "type":  "string",
+                                                                                                  "format":  "date"
+                                                                                              },
+                                                                          "sexo":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                          "propietarioId":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            }
+                                                                      }
+                                                   },
+                                       "EntityModelMascota":  {
+                                                                  "type":  "object",
+                                                                  "properties":  {
+                                                                                     "id":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            },
+                                                                                     "nombre":  {
+                                                                                                    "type":  "string"
+                                                                                                },
+                                                                                     "especie":  {
+                                                                                                     "type":  "string"
+                                                                                                 },
+                                                                                     "raza":  {
+                                                                                                  "type":  "string"
+                                                                                              },
+                                                                                     "fechaNacimiento":  {
+                                                                                                             "type":  "string",
+                                                                                                             "format":  "date"
+                                                                                                         },
+                                                                                     "sexo":  {
+                                                                                                  "type":  "string"
+                                                                                              },
+                                                                                     "propietarioId":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "format":  "int64"
+                                                                                                       },
+                                                                                     "_links":  {
+                                                                                                    "$ref":  "#/components/schemas/Links"
+                                                                                                }
+                                                                                 }
+                                                              },
+                                       "Links":  {
+                                                     "type":  "object",
+                                                     "additionalProperties":  {
+                                                                                  "$ref":  "#/components/schemas/Link"
+                                                                              }
+                                                 },
+                                       "EntityModelCita":  {
+                                                               "type":  "object",
+                                                               "properties":  {
+                                                                                  "id":  {
+                                                                                             "type":  "integer",
+                                                                                             "format":  "int64"
+                                                                                         },
+                                                                                  "fechaHora":  {
+                                                                                                    "type":  "string",
+                                                                                                    "format":  "date-time"
+                                                                                                },
+                                                                                  "estado":  {
+                                                                                                 "type":  "string"
+                                                                                             },
+                                                                                  "motivo":  {
+                                                                                                 "type":  "string"
+                                                                                             },
+                                                                                  "mascota":  {
+                                                                                                  "$ref":  "#/components/schemas/Mascota"
+                                                                                              },
+                                                                                  "veterinarioId":  {
+                                                                                                        "type":  "integer",
+                                                                                                        "format":  "int64"
+                                                                                                    },
+                                                                                  "_links":  {
+                                                                                                 "$ref":  "#/components/schemas/Links"
+                                                                                             }
+                                                                              }
+                                                           },
+                                       "ExpedienteMedico":  {
+                                                                "type":  "object",
+                                                                "properties":  {
+                                                                                   "id":  {
+                                                                                              "type":  "integer",
+                                                                                              "format":  "int64"
+                                                                                          },
+                                                                                   "fecha":  {
+                                                                                                 "type":  "string",
+                                                                                                 "format":  "date-time"
+                                                                                             },
+                                                                                   "descripcion":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                   "diagnostico":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                   "tratamiento":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                   "mascota":  {
+                                                                                                   "$ref":  "#/components/schemas/Mascota"
+                                                                                               },
+                                                                                   "veterinarioId":  {
+                                                                                                         "type":  "integer",
+                                                                                                         "format":  "int64"
+                                                                                                     }
+                                                                               }
+                                                            },
+                                       "EntityModelExpedienteMedico":  {
+                                                                           "type":  "object",
+                                                                           "properties":  {
+                                                                                              "id":  {
+                                                                                                         "type":  "integer",
+                                                                                                         "format":  "int64"
+                                                                                                     },
+                                                                                              "fecha":  {
+                                                                                                            "type":  "string",
+                                                                                                            "format":  "date-time"
+                                                                                                        },
+                                                                                              "descripcion":  {
+                                                                                                                  "type":  "string"
+                                                                                                              },
+                                                                                              "diagnostico":  {
+                                                                                                                  "type":  "string"
+                                                                                                              },
+                                                                                              "tratamiento":  {
+                                                                                                                  "type":  "string"
+                                                                                                              },
+                                                                                              "mascota":  {
+                                                                                                              "$ref":  "#/components/schemas/Mascota"
+                                                                                                          },
+                                                                                              "veterinarioId":  {
+                                                                                                                    "type":  "integer",
+                                                                                                                    "format":  "int64"
+                                                                                                                },
+                                                                                              "_links":  {
+                                                                                                             "$ref":  "#/components/schemas/Links"
+                                                                                                         }
+                                                                                          }
+                                                                       },
+                                       "SolicitudCita":  {
+                                                             "required":  [
+                                                                              "fechaHora",
+                                                                              "mascotaId",
+                                                                              "motivo",
+                                                                              "veterinarioId"
+                                                                          ],
+                                                             "type":  "object",
+                                                             "properties":  {
+                                                                                "mascotaId":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              },
+                                                                                "veterinarioId":  {
+                                                                                                      "type":  "integer",
+                                                                                                      "format":  "int64"
+                                                                                                  },
+                                                                                "fechaHora":  {
+                                                                                                  "type":  "string",
+                                                                                                  "format":  "date-time"
+                                                                                              },
+                                                                                "motivo":  {
+                                                                                               "type":  "string"
+                                                                                           }
+                                                                            }
+                                                         },
+                                       "CollectionModelEntityModelMascota":  {
+                                                                                 "type":  "object",
+                                                                                 "properties":  {
+                                                                                                    "_embedded":  {
+                                                                                                                      "type":  "object",
+                                                                                                                      "properties":  {
+                                                                                                                                         "mascotaList":  {
+                                                                                                                                                             "type":  "array",
+                                                                                                                                                             "items":  {
+                                                                                                                                                                           "$ref":  "#/components/schemas/EntityModelMascota"
+                                                                                                                                                                       }
+                                                                                                                                                         }
+                                                                                                                                     }
+                                                                                                                  },
+                                                                                                    "_links":  {
+                                                                                                                   "$ref":  "#/components/schemas/Links"
+                                                                                                               }
+                                                                                                }
+                                                                             },
+                                       "CollectionModelEntityModelExpedienteMedico":  {
+                                                                                          "type":  "object",
+                                                                                          "properties":  {
+                                                                                                             "_embedded":  {
+                                                                                                                               "type":  "object",
+                                                                                                                               "properties":  {
+                                                                                                                                                  "expedienteMedicoList":  {
+                                                                                                                                                                               "type":  "array",
+                                                                                                                                                                               "items":  {
+                                                                                                                                                                                             "$ref":  "#/components/schemas/EntityModelExpedienteMedico"
+                                                                                                                                                                                         }
+                                                                                                                                                                           }
+                                                                                                                                              }
+                                                                                                                           },
+                                                                                                             "_links":  {
+                                                                                                                            "$ref":  "#/components/schemas/Links"
+                                                                                                                        }
+                                                                                                         }
+                                                                                      },
+                                       "CollectionModelEntityModelCita":  {
+                                                                              "type":  "object",
+                                                                              "properties":  {
+                                                                                                 "_embedded":  {
+                                                                                                                   "type":  "object",
+                                                                                                                   "properties":  {
+                                                                                                                                      "citaList":  {
+                                                                                                                                                       "type":  "array",
+                                                                                                                                                       "items":  {
+                                                                                                                                                                     "$ref":  "#/components/schemas/EntityModelCita"
+                                                                                                                                                                 }
+                                                                                                                                                   }
+                                                                                                                                  }
+                                                                                                               },
+                                                                                                 "_links":  {
+                                                                                                                "$ref":  "#/components/schemas/Links"
+                                                                                                            }
+                                                                                             }
+                                                                          },
+                                       "Link":  {
+                                                    "type":  "object",
+                                                    "properties":  {
+                                                                       "href":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "hreflang":  {
+                                                                                        "type":  "string"
+                                                                                    },
+                                                                       "title":  {
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                       "type":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "deprecation":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                       "profile":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                       "name":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "templated":  {
+                                                                                         "type":  "boolean"
+                                                                                     }
+                                                                   }
+                                                }
+                                   },
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   }
+}

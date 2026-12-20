@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExpedienteMedicoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-veterinaria</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.veterinaria.controller</a> &gt; <span class="el_source">ExpedienteMedicoController.java</span></div><h1>ExpedienteMedicoController.java</h1><pre class="source lang-java linenums">
+package com.petsalud.veterinaria.controller;
+
+import com.petsalud.veterinaria.entity.ExpedienteMedico;
+import com.petsalud.veterinaria.service.ExpedienteMedicoService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name=&quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/expedientes&quot;)
+@Tag(
+    name = &quot;Expedientes medicos&quot;,
+    description = &quot;Gestion de expedientes medicos de PETSALUD&quot;
+)
+<span class="fc" id="L31">public class ExpedienteMedicoController {</span>
+    @Autowired private com.petsalud.veterinaria.security.Acceso acceso;
+
+    @Autowired
+    private ExpedienteMedicoService expedienteMedicoService;
+
+    @Operation(
+        summary = &quot;Agregar registro medico&quot;,
+        description = &quot;Registra una nueva atencion veterinaria para una mascota&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;201&quot;,
+        description = &quot;Registro creado correctamente&quot;
+    )
+    @PostMapping
+    public ResponseEntity&lt;EntityModel&lt;ExpedienteMedico&gt;&gt; agregarRegistro(
+            @Parameter(description = &quot;ID de la mascota&quot;)
+            @RequestParam Long mascotaId,
+
+            @Parameter(description = &quot;ID del veterinario&quot;)
+            @RequestParam Long veterinarioId,
+
+            @RequestBody ExpedienteMedico registro) {
+
+<span class="fc" id="L55">        acceso.veterinarioId(veterinarioId);</span>
+<span class="fc" id="L56">        ExpedienteMedico nuevoRegistro =</span>
+<span class="fc" id="L57">                expedienteMedicoService.agregarRegistro(</span>
+                        mascotaId,
+                        veterinarioId,
+                        registro
+                );
+
+<span class="fc" id="L63">        var modelo = crearModelo(nuevoRegistro);</span>
+<span class="fc" id="L64">        return ResponseEntity.created(modelo.getRequiredLink(&quot;self&quot;).toUri()).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar expediente por ID&quot;,
+        description = &quot;Obtiene un registro medico especifico&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Registro encontrado&quot;
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Registro no encontrado&quot;
+        )
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;ExpedienteMedico&gt;&gt; obtenerRegistroPorId(
+            @Parameter(description = &quot;ID del expediente&quot;)
+            @PathVariable Long id) {
+
+<span class="fc" id="L86">        return expedienteMedicoService.obtenerRegistroPorId(id)</span>
+<span class="fc" id="L87">                .map(registro -&gt; {acceso.exigir(acceso.expediente(registro));return ResponseEntity.ok(crearModelo(registro));})</span>
+<span class="fc" id="L88">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar expedientes por mascota&quot;,
+        description = &quot;Obtiene el historial medico de una mascota&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Historial medico obtenido&quot;
+    )
+    @GetMapping(&quot;/mascota/{mascotaId}&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;ExpedienteMedico&gt;&gt;&gt; listarRegistrosPorMascota(
+            @Parameter(description = &quot;ID de la mascota&quot;)
+            @PathVariable Long mascotaId) {
+
+<span class="fc" id="L104">        List&lt;EntityModel&lt;ExpedienteMedico&gt;&gt; registros =</span>
+<span class="fc" id="L105">                expedienteMedicoService.listarRegistrosPorMascota(mascotaId)</span>
+<span class="fc" id="L106">                        .stream()</span>
+<span class="fc" id="L107">                        .filter(acceso::expediente)</span>
+<span class="fc" id="L108">                        .map(this::crearModelo)</span>
+<span class="fc" id="L109">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L111">        return ResponseEntity.ok(</span>
+<span class="fc" id="L112">                CollectionModel.of(</span>
+                        registros,
+<span class="fc" id="L114">                        linkTo(methodOn(ExpedienteMedicoController.class)</span>
+<span class="fc" id="L115">                                .listarRegistrosPorMascota(mascotaId))</span>
+<span class="fc" id="L116">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Eliminar registro medico&quot;,
+        description = &quot;Elimina un expediente medico registrado&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;204&quot;,
+        description = &quot;Registro eliminado correctamente&quot;
+    )
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarRegistro(
+            @PathVariable Long id) {
+
+<span class="fc" id="L133">        expedienteMedicoService.eliminarRegistro(id);</span>
+
+<span class="fc" id="L135">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @Autowired private com.petsalud.veterinaria.repository.ExpedienteMedicoRepository expedientesRepo;
+<span class="fc" id="L139">    @GetMapping public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;ExpedienteMedico&gt;&gt;&gt; listarExpedientes(){return ResponseEntity.ok(CollectionModel.of(expedientesRepo.findAll().stream().filter(acceso::expediente).map(this::crearModelo).toList(),linkTo(ExpedienteMedicoController.class).withSelfRel()));}</span>
+    // Generacion de enlaces HATEOAS
+    private EntityModel&lt;ExpedienteMedico&gt; crearModelo(
+            ExpedienteMedico registro) {
+
+<span class="fc" id="L144">        return EntityModel.of(</span>
+                registro,
+
+<span class="fc" id="L147">                linkTo(methodOn(ExpedienteMedicoController.class)</span>
+<span class="fc" id="L148">                        .obtenerRegistroPorId(registro.getId()))</span>
+<span class="fc" id="L149">                        .withSelfRel(),</span>
+
+<span class="fc" id="L151">                linkTo(methodOn(ExpedienteMedicoController.class)</span>
+<span class="fc" id="L152">                        .eliminarRegistro(registro.getId()))</span>
+<span class="fc" id="L153">                        .withRel(&quot;eliminar&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

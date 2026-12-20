@@ -1,0 +1,384 @@
+﻿{
+    "openapi":  "3.0.1",
+    "info":  {
+                 "title":  "PETSALUD EFT",
+                 "version":  "9"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8083",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Notificaciones",
+                     "description":  "Gestion de notificaciones de PETSALUD"
+                 }
+             ],
+    "paths":  {
+                  "/api/notificaciones/{id}/leida":  {
+                                                         "put":  {
+                                                                     "tags":  [
+                                                                                  "Notificaciones"
+                                                                              ],
+                                                                     "summary":  "Marcar notificacion como leida",
+                                                                     "description":  "Actualiza el estado de lectura de una notificacion",
+                                                                     "operationId":  "marcarComoLeida",
+                                                                     "parameters":  [
+                                                                                        {
+                                                                                            "name":  "id",
+                                                                                            "in":  "path",
+                                                                                            "required":  true,
+                                                                                            "schema":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "format":  "int64"
+                                                                                                       }
+                                                                                        }
+                                                                                    ],
+                                                                     "responses":  {
+                                                                                       "204":  {
+                                                                                                   "description":  "Notificacion marcada como leida"
+                                                                                               }
+                                                                                   },
+                                                                     "security":  [
+                                                                                      {
+                                                                                          "bearerAuth":  [
+
+                                                                                                         ]
+                                                                                      }
+                                                                                  ]
+                                                                 }
+                                                     },
+                  "/api/notificaciones/usuario/{usuarioId}":  {
+                                                                  "get":  {
+                                                                              "tags":  [
+                                                                                           "Notificaciones"
+                                                                                       ],
+                                                                              "summary":  "Listar notificaciones por usuario",
+                                                                              "description":  "Obtiene todas las notificaciones de un usuario",
+                                                                              "operationId":  "listarNotificacionesPorUsuario",
+                                                                              "parameters":  [
+                                                                                                 {
+                                                                                                     "name":  "usuarioId",
+                                                                                                     "in":  "path",
+                                                                                                     "required":  true,
+                                                                                                     "schema":  {
+                                                                                                                    "type":  "integer",
+                                                                                                                    "format":  "int64"
+                                                                                                                }
+                                                                                                 }
+                                                                                             ],
+                                                                              "responses":  {
+                                                                                                "200":  {
+                                                                                                            "description":  "Listado obtenido correctamente",
+                                                                                                            "content":  {
+                                                                                                                            "*/*":  {
+                                                                                                                                        "schema":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/CollectionModelEntityModelNotificacion"
+                                                                                                                                                   }
+                                                                                                                                    }
+                                                                                                                        }
+                                                                                                        }
+                                                                                            },
+                                                                              "security":  [
+                                                                                               {
+                                                                                                   "bearerAuth":  [
+
+                                                                                                                  ]
+                                                                                               }
+                                                                                           ]
+                                                                          },
+                                                                  "post":  {
+                                                                               "tags":  [
+                                                                                            "Notificaciones"
+                                                                                        ],
+                                                                               "summary":  "Enviar notificacion",
+                                                                               "description":  "Registra una notificacion para un usuario",
+                                                                               "operationId":  "enviarNotificacion",
+                                                                               "parameters":  [
+                                                                                                  {
+                                                                                                      "name":  "usuarioId",
+                                                                                                      "in":  "path",
+                                                                                                      "description":  "ID del usuario",
+                                                                                                      "required":  true,
+                                                                                                      "schema":  {
+                                                                                                                     "type":  "integer",
+                                                                                                                     "format":  "int64"
+                                                                                                                 }
+                                                                                                  }
+                                                                                              ],
+                                                                               "requestBody":  {
+                                                                                                   "content":  {
+                                                                                                                   "application/json":  {
+                                                                                                                                            "schema":  {
+                                                                                                                                                           "$ref":  "#/components/schemas/Notificacion"
+                                                                                                                                                       }
+                                                                                                                                        }
+                                                                                                               },
+                                                                                                   "required":  true
+                                                                                               },
+                                                                               "responses":  {
+                                                                                                 "200":  {
+                                                                                                             "description":  "Notificacion registrada correctamente",
+                                                                                                             "content":  {
+                                                                                                                             "*/*":  {
+                                                                                                                                         "schema":  {
+                                                                                                                                                        "$ref":  "#/components/schemas/EntityModelNotificacion"
+                                                                                                                                                    }
+                                                                                                                                     }
+                                                                                                                         }
+                                                                                                         }
+                                                                                             },
+                                                                               "security":  [
+                                                                                                {
+                                                                                                    "bearerAuth":  [
+
+                                                                                                                   ]
+                                                                                                }
+                                                                                            ]
+                                                                           }
+                                                              },
+                  "/api/notificaciones/{id}":  {
+                                                   "get":  {
+                                                               "tags":  [
+                                                                            "Notificaciones"
+                                                                        ],
+                                                               "summary":  "Consultar notificacion por ID",
+                                                               "description":  "Obtiene una notificacion especifica",
+                                                               "operationId":  "obtenerNotificacionPorId",
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "name":  "id",
+                                                                                      "in":  "path",
+                                                                                      "required":  true,
+                                                                                      "schema":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 }
+                                                                                  }
+                                                                              ],
+                                                               "responses":  {
+                                                                                 "404":  {
+                                                                                             "description":  "Notificacion no encontrada",
+                                                                                             "content":  {
+                                                                                                             "*/*":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/EntityModelNotificacion"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                                         }
+                                                                                         },
+                                                                                 "200":  {
+                                                                                             "description":  "Notificacion encontrada",
+                                                                                             "content":  {
+                                                                                                             "*/*":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/EntityModelNotificacion"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                                         }
+                                                                                         }
+                                                                             },
+                                                               "security":  [
+                                                                                {
+                                                                                    "bearerAuth":  [
+
+                                                                                                   ]
+                                                                                }
+                                                                            ]
+                                                           },
+                                                   "delete":  {
+                                                                  "tags":  [
+                                                                               "Notificaciones"
+                                                                           ],
+                                                                  "summary":  "Eliminar notificacion",
+                                                                  "description":  "Elimina una notificacion registrada",
+                                                                  "operationId":  "eliminarNotificacion",
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "id",
+                                                                                         "in":  "path",
+                                                                                         "required":  true,
+                                                                                         "schema":  {
+                                                                                                        "type":  "integer",
+                                                                                                        "format":  "int64"
+                                                                                                    }
+                                                                                     }
+                                                                                 ],
+                                                                  "responses":  {
+                                                                                    "204":  {
+                                                                                                "description":  "Notificacion eliminada correctamente"
+                                                                                            }
+                                                                                },
+                                                                  "security":  [
+                                                                                   {
+                                                                                       "bearerAuth":  [
+
+                                                                                                      ]
+                                                                                   }
+                                                                               ]
+                                                              }
+                                               },
+                  "/api/notificaciones/usuario/{usuarioId}/no-leidas":  {
+                                                                            "get":  {
+                                                                                        "tags":  [
+                                                                                                     "Notificaciones"
+                                                                                                 ],
+                                                                                        "summary":  "Listar notificaciones no leidas",
+                                                                                        "description":  "Obtiene las notificaciones pendientes de lectura",
+                                                                                        "operationId":  "listarNotificacionesNoLeidas",
+                                                                                        "parameters":  [
+                                                                                                           {
+                                                                                                               "name":  "usuarioId",
+                                                                                                               "in":  "path",
+                                                                                                               "required":  true,
+                                                                                                               "schema":  {
+                                                                                                                              "type":  "integer",
+                                                                                                                              "format":  "int64"
+                                                                                                                          }
+                                                                                                           }
+                                                                                                       ],
+                                                                                        "responses":  {
+                                                                                                          "200":  {
+                                                                                                                      "description":  "Listado obtenido correctamente",
+                                                                                                                      "content":  {
+                                                                                                                                      "*/*":  {
+                                                                                                                                                  "schema":  {
+                                                                                                                                                                 "$ref":  "#/components/schemas/CollectionModelEntityModelNotificacion"
+                                                                                                                                                             }
+                                                                                                                                              }
+                                                                                                                                  }
+                                                                                                                  }
+                                                                                                      },
+                                                                                        "security":  [
+                                                                                                         {
+                                                                                                             "bearerAuth":  [
+
+                                                                                                                            ]
+                                                                                                         }
+                                                                                                     ]
+                                                                                    }
+                                                                        }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "Notificacion":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "id":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int64"
+                                                                                      },
+                                                                               "mensaje":  {
+                                                                                               "type":  "string"
+                                                                                           },
+                                                                               "tipo":  {
+                                                                                            "type":  "string"
+                                                                                        },
+                                                                               "fecha":  {
+                                                                                             "type":  "string",
+                                                                                             "format":  "date-time"
+                                                                                         },
+                                                                               "leida":  {
+                                                                                             "type":  "boolean"
+                                                                                         },
+                                                                               "usuarioId":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "format":  "int64"
+                                                                                             }
+                                                                           }
+                                                        },
+                                       "EntityModelNotificacion":  {
+                                                                       "type":  "object",
+                                                                       "properties":  {
+                                                                                          "id":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 },
+                                                                                          "mensaje":  {
+                                                                                                          "type":  "string"
+                                                                                                      },
+                                                                                          "tipo":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                          "fecha":  {
+                                                                                                        "type":  "string",
+                                                                                                        "format":  "date-time"
+                                                                                                    },
+                                                                                          "leida":  {
+                                                                                                        "type":  "boolean"
+                                                                                                    },
+                                                                                          "usuarioId":  {
+                                                                                                            "type":  "integer",
+                                                                                                            "format":  "int64"
+                                                                                                        },
+                                                                                          "_links":  {
+                                                                                                         "$ref":  "#/components/schemas/Links"
+                                                                                                     }
+                                                                                      }
+                                                                   },
+                                       "Links":  {
+                                                     "type":  "object",
+                                                     "additionalProperties":  {
+                                                                                  "$ref":  "#/components/schemas/Link"
+                                                                              }
+                                                 },
+                                       "CollectionModelEntityModelNotificacion":  {
+                                                                                      "type":  "object",
+                                                                                      "properties":  {
+                                                                                                         "_embedded":  {
+                                                                                                                           "type":  "object",
+                                                                                                                           "properties":  {
+                                                                                                                                              "notificacionList":  {
+                                                                                                                                                                       "type":  "array",
+                                                                                                                                                                       "items":  {
+                                                                                                                                                                                     "$ref":  "#/components/schemas/EntityModelNotificacion"
+                                                                                                                                                                                 }
+                                                                                                                                                                   }
+                                                                                                                                          }
+                                                                                                                       },
+                                                                                                         "_links":  {
+                                                                                                                        "$ref":  "#/components/schemas/Links"
+                                                                                                                    }
+                                                                                                     }
+                                                                                  },
+                                       "Link":  {
+                                                    "type":  "object",
+                                                    "properties":  {
+                                                                       "href":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "hreflang":  {
+                                                                                        "type":  "string"
+                                                                                    },
+                                                                       "title":  {
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                       "type":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "deprecation":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                       "profile":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                       "name":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "templated":  {
+                                                                                         "type":  "boolean"
+                                                                                     }
+                                                                   }
+                                                }
+                                   },
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   }
+}

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CitaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-veterinaria</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.veterinaria.controller</a> &gt; <span class="el_source">CitaController.java</span></div><h1>CitaController.java</h1><pre class="source lang-java linenums">
+package com.petsalud.veterinaria.controller;
+
+import com.petsalud.veterinaria.entity.Cita;
+import com.petsalud.veterinaria.service.CitaService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name=&quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/citas&quot;)
+@Tag(
+    name = &quot;Citas&quot;,
+    description = &quot;Gestion de citas veterinarias de PETSALUD&quot;
+)
+<span class="fc" id="L32">public class CitaController {</span>
+    @Autowired private com.petsalud.veterinaria.security.Acceso acceso;
+
+    @Autowired
+    private CitaService citaService;
+
+    @Operation(
+        summary = &quot;Agendar cita&quot;,
+        description = &quot;Registra una nueva cita para una mascota con un veterinario&quot;
+    )
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cita registrada correctamente&quot;)
+    @PostMapping
+    public ResponseEntity&lt;EntityModel&lt;Cita&gt;&gt; agendarCita(@jakarta.validation.Valid @RequestBody SolicitudCita body) {
+<span class="fc" id="L45">        Long mascotaId=body.mascotaId(); Long veterinarioId=body.veterinarioId(); String motivo=body.motivo();</span>
+<span class="fc" id="L46">        acceso.mascotaId(mascotaId);</span>
+<span class="fc" id="L47">        LocalDateTime fechaHoraParsed=body.fechaHora();</span>
+
+<span class="fc" id="L49">        Cita nuevaCita = citaService.agendarCita(</span>
+                mascotaId,
+                veterinarioId,
+                fechaHoraParsed,
+                motivo
+        );
+
+<span class="fc" id="L56">        var modelo = crearModelo(nuevaCita);</span>
+<span class="fc" id="L57">        return ResponseEntity.created(modelo.getRequiredLink(&quot;self&quot;).toUri()).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar cita por ID&quot;,
+        description = &quot;Obtiene los datos de una cita veterinaria&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cita encontrada&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cita no encontrada&quot;)
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Cita&gt;&gt; obtenerCitaPorId(
+            @Parameter(description = &quot;ID de la cita&quot;)
+            @PathVariable Long id) {
+
+<span class="fc" id="L73">        return citaService.obtenerCitaPorId(id)</span>
+<span class="fc" id="L74">                .map(cita -&gt; {acceso.exigir(acceso.cita(cita));return ResponseEntity.ok(crearModelo(cita));})</span>
+<span class="fc" id="L75">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Actualizar estado de cita&quot;,
+        description = &quot;Modifica el estado de una cita existente&quot;
+    )
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Estado actualizado&quot;)
+    @PutMapping(&quot;/{id}/estado&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Cita&gt;&gt; actualizarEstadoCita(
+            @PathVariable Long id,
+            @Parameter(description = &quot;Nuevo estado de la cita&quot;)
+            @RequestParam String estado) {
+
+<span class="fc" id="L89">        verificar(id);</span>
+<span class="fc" id="L90">        Cita citaActualizada =</span>
+<span class="fc" id="L91">                citaService.actualizarEstadoCita(id, estado);</span>
+
+<span class="fc" id="L93">        return ResponseEntity.ok(crearModelo(citaActualizada));</span>
+    }
+
+    @Operation(
+        summary = &quot;Cancelar cita&quot;,
+        description = &quot;Cancela una cita veterinaria registrada&quot;
+    )
+    @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Cita cancelada correctamente&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; cancelarCita(@PathVariable Long id) {
+
+<span class="fc" id="L104">        verificar(id);</span>
+<span class="fc" id="L105">        citaService.cancelarCita(id);</span>
+
+<span class="fc" id="L107">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar citas por mascota&quot;,
+        description = &quot;Obtiene las citas asociadas a una mascota&quot;
+    )
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Listado obtenido&quot;)
+    @GetMapping(&quot;/mascota/{mascotaId}&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Cita&gt;&gt;&gt; listarCitasPorMascota(
+            @PathVariable Long mascotaId) {
+
+<span class="fc" id="L119">        List&lt;EntityModel&lt;Cita&gt;&gt; citas =</span>
+<span class="fc" id="L120">                citaService.listarCitasPorMascota(mascotaId)</span>
+<span class="fc" id="L121">                        .stream()</span>
+<span class="fc" id="L122">                        .filter(acceso::cita)</span>
+<span class="fc" id="L123">                        .map(this::crearModelo)</span>
+<span class="fc" id="L124">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L126">        return ResponseEntity.ok(</span>
+<span class="fc" id="L127">                CollectionModel.of(</span>
+                        citas,
+<span class="fc" id="L129">                        linkTo(methodOn(CitaController.class)</span>
+<span class="fc" id="L130">                                .listarCitasPorMascota(mascotaId))</span>
+<span class="fc" id="L131">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Listar citas por veterinario&quot;,
+        description = &quot;Obtiene las citas asignadas a un veterinario&quot;
+    )
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Listado obtenido&quot;)
+    @GetMapping(&quot;/veterinario/{veterinarioId}&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Cita&gt;&gt;&gt; listarCitasPorVeterinario(
+            @PathVariable Long veterinarioId) {
+
+<span class="fc" id="L145">        List&lt;EntityModel&lt;Cita&gt;&gt; citas =</span>
+<span class="fc" id="L146">                citaService.listarCitasPorVeterinario(veterinarioId)</span>
+<span class="fc" id="L147">                        .stream()</span>
+<span class="fc" id="L148">                        .filter(acceso::cita)</span>
+<span class="fc" id="L149">                        .map(this::crearModelo)</span>
+<span class="fc" id="L150">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L152">        return ResponseEntity.ok(</span>
+<span class="fc" id="L153">                CollectionModel.of(</span>
+                        citas,
+<span class="fc" id="L155">                        linkTo(methodOn(CitaController.class)</span>
+<span class="fc" id="L156">                                .listarCitasPorVeterinario(veterinarioId))</span>
+<span class="fc" id="L157">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Listar citas entre fechas&quot;,
+        description = &quot;Consulta las citas dentro de un periodo determinado&quot;
+    )
+    @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Listado obtenido&quot;)
+    @GetMapping(&quot;/entre-fechas&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Cita&gt;&gt;&gt; listarCitasEntreFechas(
+            @Parameter(example = &quot;2026-12-01T00:00:00&quot;)
+            @RequestParam String inicio,
+
+            @Parameter(example = &quot;2026-12-31T23:59:59&quot;)
+            @RequestParam String fin) {
+
+<span class="fc" id="L175">        LocalDateTime inicioParsed = LocalDateTime.parse(inicio);</span>
+<span class="fc" id="L176">        LocalDateTime finParsed = LocalDateTime.parse(fin);</span>
+
+<span class="fc" id="L178">        List&lt;EntityModel&lt;Cita&gt;&gt; citas =</span>
+<span class="fc" id="L179">                citaService.listarCitasEntreFechas(inicioParsed, finParsed)</span>
+<span class="fc" id="L180">                        .stream()</span>
+<span class="fc" id="L181">                        .filter(acceso::cita)</span>
+<span class="fc" id="L182">                        .map(this::crearModelo)</span>
+<span class="fc" id="L183">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L185">        return ResponseEntity.ok(</span>
+<span class="fc" id="L186">                CollectionModel.of(</span>
+                        citas,
+<span class="fc" id="L188">                        linkTo(methodOn(CitaController.class)</span>
+<span class="fc" id="L189">                                .listarCitasEntreFechas(inicio, fin))</span>
+<span class="fc" id="L190">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+<span class="fc" id="L195">    public record SolicitudCita(@jakarta.validation.constraints.NotNull Long mascotaId,@jakarta.validation.constraints.NotNull Long veterinarioId,@jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Future LocalDateTime fechaHora,@jakarta.validation.constraints.NotBlank String motivo) {}</span>
+    @Autowired private com.petsalud.veterinaria.repository.CitaRepository citasRepo;
+<span class="fc" id="L197">    @GetMapping public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Cita&gt;&gt;&gt; listarCitas(){return ResponseEntity.ok(CollectionModel.of(citasRepo.findAll().stream().filter(acceso::cita).map(this::crearModelo).toList(),linkTo(CitaController.class).withSelfRel()));}</span>
+<span class="fc" id="L198">    private void verificar(Long id){acceso.exigir(acceso.cita(citaService.obtenerCitaPorId(id).orElseThrow(()-&gt;new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND))));}</span>
+    // Generacion de enlaces HATEOAS
+    private EntityModel&lt;Cita&gt; crearModelo(Cita cita) {
+
+<span class="fc" id="L202">        return EntityModel.of(</span>
+                cita,
+
+<span class="fc" id="L205">                linkTo(methodOn(CitaController.class)</span>
+<span class="fc" id="L206">                        .obtenerCitaPorId(cita.getId()))</span>
+<span class="fc" id="L207">                        .withSelfRel(),</span>
+
+<span class="fc" id="L209">                linkTo(CitaController.class).slash(cita.getId()).slash(&quot;estado&quot;)</span>
+<span class="fc" id="L210">                        .withRel(&quot;actualizar-estado&quot;),</span>
+
+<span class="fc" id="L212">                linkTo(methodOn(CitaController.class)</span>
+<span class="fc" id="L213">                        .cancelarCita(cita.getId()))</span>
+<span class="fc" id="L214">                        .withRel(&quot;cancelar&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,912 @@
+﻿{
+    "openapi":  "3.0.1",
+    "info":  {
+                 "title":  "PETSALUD EFT",
+                 "version":  "9"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8082",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Ventas",
+                     "description":  "Gestion de ventas y transacciones de PETSALUD"
+                 },
+                 {
+                     "name":  "Recompensas",
+                     "description":  "Gestion de puntos y recompensas de PETSALUD"
+                 },
+                 {
+                     "name":  "Productos",
+                     "description":  "Gestion de productos e inventario de PETSALUD"
+                 }
+             ],
+    "paths":  {
+                  "/api/productos/{id}":  {
+                                              "get":  {
+                                                          "tags":  [
+                                                                       "Productos"
+                                                                   ],
+                                                          "summary":  "Consultar producto por ID",
+                                                          "description":  "Obtiene los datos de un producto registrado",
+                                                          "operationId":  "obtenerProductoPorId",
+                                                          "parameters":  [
+                                                                             {
+                                                                                 "name":  "id",
+                                                                                 "in":  "path",
+                                                                                 "description":  "ID del producto",
+                                                                                 "required":  true,
+                                                                                 "schema":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            }
+                                                                             }
+                                                                         ],
+                                                          "responses":  {
+                                                                            "404":  {
+                                                                                        "description":  "Producto no encontrado",
+                                                                                        "content":  {
+                                                                                                        "*/*":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/EntityModelProducto"
+                                                                                                                               }
+                                                                                                                }
+                                                                                                    }
+                                                                                    },
+                                                                            "200":  {
+                                                                                        "description":  "Producto encontrado",
+                                                                                        "content":  {
+                                                                                                        "*/*":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/EntityModelProducto"
+                                                                                                                               }
+                                                                                                                }
+                                                                                                    }
+                                                                                    }
+                                                                        },
+                                                          "security":  [
+                                                                           {
+                                                                               "bearerAuth":  [
+
+                                                                                              ]
+                                                                           }
+                                                                       ]
+                                                      },
+                                              "put":  {
+                                                          "tags":  [
+                                                                       "Productos"
+                                                                   ],
+                                                          "summary":  "Actualizar producto",
+                                                          "description":  "Modifica los datos de un producto existente",
+                                                          "operationId":  "actualizarProducto",
+                                                          "parameters":  [
+                                                                             {
+                                                                                 "name":  "id",
+                                                                                 "in":  "path",
+                                                                                 "required":  true,
+                                                                                 "schema":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            }
+                                                                             }
+                                                                         ],
+                                                          "requestBody":  {
+                                                                              "content":  {
+                                                                                              "application/json":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "$ref":  "#/components/schemas/ProductoDTO"
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                          },
+                                                                              "required":  true
+                                                                          },
+                                                          "responses":  {
+                                                                            "200":  {
+                                                                                        "description":  "Producto actualizado correctamente",
+                                                                                        "content":  {
+                                                                                                        "*/*":  {
+                                                                                                                    "schema":  {
+                                                                                                                                   "$ref":  "#/components/schemas/EntityModelProducto"
+                                                                                                                               }
+                                                                                                                }
+                                                                                                    }
+                                                                                    }
+                                                                        },
+                                                          "security":  [
+                                                                           {
+                                                                               "bearerAuth":  [
+
+                                                                                              ]
+                                                                           }
+                                                                       ]
+                                                      },
+                                              "delete":  {
+                                                             "tags":  [
+                                                                          "Productos"
+                                                                      ],
+                                                             "summary":  "Eliminar producto",
+                                                             "description":  "Elimina un producto del inventario",
+                                                             "operationId":  "eliminarProducto",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "id",
+                                                                                    "in":  "path",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int64"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "responses":  {
+                                                                               "204":  {
+                                                                                           "description":  "Producto eliminado correctamente"
+                                                                                       }
+                                                                           },
+                                                             "security":  [
+                                                                              {
+                                                                                  "bearerAuth":  [
+
+                                                                                                 ]
+                                                                              }
+                                                                          ]
+                                                         }
+                                          },
+                  "/api/ventas":  {
+                                      "get":  {
+                                                  "tags":  [
+                                                               "Ventas"
+                                                           ],
+                                                  "summary":  "Listar todas las ventas",
+                                                  "description":  "Obtiene todas las ventas registradas en PETSALUD",
+                                                  "operationId":  "listarTodasLasVentas",
+                                                  "responses":  {
+                                                                    "200":  {
+                                                                                "description":  "Listado obtenido correctamente",
+                                                                                "content":  {
+                                                                                                "*/*":  {
+                                                                                                            "schema":  {
+                                                                                                                           "$ref":  "#/components/schemas/CollectionModelEntityModelVenta"
+                                                                                                                       }
+                                                                                                        }
+                                                                                            }
+                                                                            }
+                                                                },
+                                                  "security":  [
+                                                                   {
+                                                                       "bearerAuth":  [
+
+                                                                                      ]
+                                                                   }
+                                                               ]
+                                              },
+                                      "post":  {
+                                                   "tags":  [
+                                                                "Ventas"
+                                                            ],
+                                                   "summary":  "Realizar venta",
+                                                   "description":  "Registra una venta de productos asociada a un usuario",
+                                                   "operationId":  "realizarVenta",
+                                                   "parameters":  [
+                                                                      {
+                                                                          "name":  "usuarioId",
+                                                                          "in":  "query",
+                                                                          "description":  "ID del usuario",
+                                                                          "required":  true,
+                                                                          "schema":  {
+                                                                                         "type":  "integer",
+                                                                                         "format":  "int64"
+                                                                                     }
+                                                                      }
+                                                                  ],
+                                                   "requestBody":  {
+                                                                       "content":  {
+                                                                                       "application/json":  {
+                                                                                                                "schema":  {
+                                                                                                                               "type":  "array",
+                                                                                                                               "items":  {
+                                                                                                                                             "type":  "integer",
+                                                                                                                                             "format":  "int64"
+                                                                                                                                         }
+                                                                                                                           }
+                                                                                                            }
+                                                                                   },
+                                                                       "required":  true
+                                                                   },
+                                                   "responses":  {
+                                                                     "200":  {
+                                                                                 "description":  "Venta registrada correctamente",
+                                                                                 "content":  {
+                                                                                                 "*/*":  {
+                                                                                                             "schema":  {
+                                                                                                                            "$ref":  "#/components/schemas/EntityModelVenta"
+                                                                                                                        }
+                                                                                                         }
+                                                                                             }
+                                                                             }
+                                                                 },
+                                                   "security":  [
+                                                                    {
+                                                                        "bearerAuth":  [
+
+                                                                                       ]
+                                                                    }
+                                                                ]
+                                               }
+                                  },
+                  "/api/recompensas/usuario/{usuarioId}":  {
+                                                               "get":  {
+                                                                           "tags":  [
+                                                                                        "Recompensas"
+                                                                                    ],
+                                                                           "summary":  "Listar recompensas por usuario",
+                                                                           "description":  "Obtiene todas las recompensas asociadas a un usuario",
+                                                                           "operationId":  "listarRecompensasPorUsuario",
+                                                                           "parameters":  [
+                                                                                              {
+                                                                                                  "name":  "usuarioId",
+                                                                                                  "in":  "path",
+                                                                                                  "description":  "ID del usuario",
+                                                                                                  "required":  true,
+                                                                                                  "schema":  {
+                                                                                                                 "type":  "integer",
+                                                                                                                 "format":  "int64"
+                                                                                                             }
+                                                                                              }
+                                                                                          ],
+                                                                           "responses":  {
+                                                                                             "200":  {
+                                                                                                         "description":  "Listado obtenido correctamente",
+                                                                                                         "content":  {
+                                                                                                                         "*/*":  {
+                                                                                                                                     "schema":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/CollectionModelEntityModelRecompensa"
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                                     }
+                                                                                                     }
+                                                                                         },
+                                                                           "security":  [
+                                                                                            {
+                                                                                                "bearerAuth":  [
+
+                                                                                                               ]
+                                                                                            }
+                                                                                        ]
+                                                                       },
+                                                               "post":  {
+                                                                            "tags":  [
+                                                                                         "Recompensas"
+                                                                                     ],
+                                                                            "summary":  "Agregar recompensa",
+                                                                            "description":  "Asigna una recompensa a un usuario registrado",
+                                                                            "operationId":  "agregarRecompensa",
+                                                                            "parameters":  [
+                                                                                               {
+                                                                                                   "name":  "usuarioId",
+                                                                                                   "in":  "path",
+                                                                                                   "description":  "ID del usuario",
+                                                                                                   "required":  true,
+                                                                                                   "schema":  {
+                                                                                                                  "type":  "integer",
+                                                                                                                  "format":  "int64"
+                                                                                                              }
+                                                                                               }
+                                                                                           ],
+                                                                            "requestBody":  {
+                                                                                                "content":  {
+                                                                                                                "application/json":  {
+                                                                                                                                         "schema":  {
+                                                                                                                                                        "$ref":  "#/components/schemas/Recompensa"
+                                                                                                                                                    }
+                                                                                                                                     }
+                                                                                                            },
+                                                                                                "required":  true
+                                                                                            },
+                                                                            "responses":  {
+                                                                                              "200":  {
+                                                                                                          "description":  "Recompensa registrada correctamente",
+                                                                                                          "content":  {
+                                                                                                                          "*/*":  {
+                                                                                                                                      "schema":  {
+                                                                                                                                                     "$ref":  "#/components/schemas/EntityModelRecompensa"
+                                                                                                                                                 }
+                                                                                                                                  }
+                                                                                                                      }
+                                                                                                      }
+                                                                                          },
+                                                                            "security":  [
+                                                                                             {
+                                                                                                 "bearerAuth":  [
+
+                                                                                                                ]
+                                                                                             }
+                                                                                         ]
+                                                                        }
+                                                           },
+                  "/api/productos":  {
+                                         "get":  {
+                                                     "tags":  [
+                                                                  "Productos"
+                                                              ],
+                                                     "summary":  "Listar productos",
+                                                     "description":  "Obtiene todos los productos del inventario",
+                                                     "operationId":  "listarProductos",
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "Listado obtenido correctamente",
+                                                                                   "content":  {
+                                                                                                   "*/*":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/CollectionModelEntityModelProducto"
+                                                                                                                          }
+                                                                                                           }
+                                                                                               }
+                                                                               }
+                                                                   },
+                                                     "security":  [
+                                                                      {
+                                                                          "bearerAuth":  [
+
+                                                                                         ]
+                                                                      }
+                                                                  ]
+                                                 },
+                                         "post":  {
+                                                      "tags":  [
+                                                                   "Productos"
+                                                               ],
+                                                      "summary":  "Agregar producto",
+                                                      "description":  "Registra un nuevo producto en el inventario",
+                                                      "operationId":  "agregarProducto",
+                                                      "requestBody":  {
+                                                                          "content":  {
+                                                                                          "application/json":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/ProductoDTO"
+                                                                                                                              }
+                                                                                                               }
+                                                                                      },
+                                                                          "required":  true
+                                                                      },
+                                                      "responses":  {
+                                                                        "201":  {
+                                                                                    "description":  "Producto registrado correctamente",
+                                                                                    "content":  {
+                                                                                                    "*/*":  {
+                                                                                                                "schema":  {
+                                                                                                                               "$ref":  "#/components/schemas/EntityModelProducto"
+                                                                                                                           }
+                                                                                                            }
+                                                                                                }
+                                                                                }
+                                                                    },
+                                                      "security":  [
+                                                                       {
+                                                                           "bearerAuth":  [
+
+                                                                                          ]
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                  "/api/ventas/{id}":  {
+                                           "get":  {
+                                                       "tags":  [
+                                                                    "Ventas"
+                                                                ],
+                                                       "summary":  "Consultar venta por ID",
+                                                       "description":  "Obtiene los datos de una venta registrada",
+                                                       "operationId":  "obtenerVentaPorId",
+                                                       "parameters":  [
+                                                                          {
+                                                                              "name":  "id",
+                                                                              "in":  "path",
+                                                                              "description":  "ID de la venta",
+                                                                              "required":  true,
+                                                                              "schema":  {
+                                                                                             "type":  "integer",
+                                                                                             "format":  "int64"
+                                                                                         }
+                                                                          }
+                                                                      ],
+                                                       "responses":  {
+                                                                         "404":  {
+                                                                                     "description":  "Venta no encontrada",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "$ref":  "#/components/schemas/EntityModelVenta"
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 },
+                                                                         "200":  {
+                                                                                     "description":  "Venta encontrada",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "$ref":  "#/components/schemas/EntityModelVenta"
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 }
+                                                                     },
+                                                       "security":  [
+                                                                        {
+                                                                            "bearerAuth":  [
+
+                                                                                           ]
+                                                                        }
+                                                                    ]
+                                                   }
+                                       },
+                  "/api/ventas/usuario/{usuarioId}":  {
+                                                          "get":  {
+                                                                      "tags":  [
+                                                                                   "Ventas"
+                                                                               ],
+                                                                      "summary":  "Listar ventas por usuario",
+                                                                      "description":  "Obtiene las ventas asociadas a un usuario",
+                                                                      "operationId":  "listarVentasPorUsuario",
+                                                                      "parameters":  [
+                                                                                         {
+                                                                                             "name":  "usuarioId",
+                                                                                             "in":  "path",
+                                                                                             "description":  "ID del usuario",
+                                                                                             "required":  true,
+                                                                                             "schema":  {
+                                                                                                            "type":  "integer",
+                                                                                                            "format":  "int64"
+                                                                                                        }
+                                                                                         }
+                                                                                     ],
+                                                                      "responses":  {
+                                                                                        "200":  {
+                                                                                                    "description":  "Listado obtenido correctamente",
+                                                                                                    "content":  {
+                                                                                                                    "*/*":  {
+                                                                                                                                "schema":  {
+                                                                                                                                               "$ref":  "#/components/schemas/CollectionModelEntityModelVenta"
+                                                                                                                                           }
+                                                                                                                            }
+                                                                                                                }
+                                                                                                }
+                                                                                    },
+                                                                      "security":  [
+                                                                                       {
+                                                                                           "bearerAuth":  [
+
+                                                                                                          ]
+                                                                                       }
+                                                                                   ]
+                                                                  }
+                                                      },
+                  "/api/recompensas/{id}":  {
+                                                "get":  {
+                                                            "tags":  [
+                                                                         "Recompensas"
+                                                                     ],
+                                                            "summary":  "Consultar recompensa por ID",
+                                                            "description":  "Obtiene los datos de una recompensa registrada",
+                                                            "operationId":  "obtenerRecompensaPorId",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "description":  "ID de la recompensa",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Recompensa encontrada",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/EntityModelRecompensa"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Recompensa no encontrada",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/EntityModelRecompensa"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      }
+                                                                          },
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ]
+                                                        },
+                                                "delete":  {
+                                                               "tags":  [
+                                                                            "Recompensas"
+                                                                        ],
+                                                               "summary":  "Eliminar recompensa",
+                                                               "description":  "Elimina una recompensa registrada",
+                                                               "operationId":  "eliminarRecompensa",
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "name":  "id",
+                                                                                      "in":  "path",
+                                                                                      "description":  "ID de la recompensa",
+                                                                                      "required":  true,
+                                                                                      "schema":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 }
+                                                                                  }
+                                                                              ],
+                                                               "responses":  {
+                                                                                 "204":  {
+                                                                                             "description":  "Recompensa eliminada correctamente"
+                                                                                         }
+                                                                             },
+                                                               "security":  [
+                                                                                {
+                                                                                    "bearerAuth":  [
+
+                                                                                                   ]
+                                                                                }
+                                                                            ]
+                                                           }
+                                            },
+                  "/api/productos/stock-bajo":  {
+                                                    "get":  {
+                                                                "tags":  [
+                                                                             "Productos"
+                                                                         ],
+                                                                "summary":  "Consultar productos con stock bajo",
+                                                                "description":  "Obtiene productos con existencias reducidas",
+                                                                "operationId":  "listarProductosConStockBajo",
+                                                                "parameters":  [
+                                                                                   {
+                                                                                       "name":  "cantidad",
+                                                                                       "in":  "query",
+                                                                                       "description":  "Cantidad de referencia",
+                                                                                       "required":  true,
+                                                                                       "schema":  {
+                                                                                                      "type":  "integer",
+                                                                                                      "format":  "int32"
+                                                                                                  },
+                                                                                       "example":  5
+                                                                                   }
+                                                                               ],
+                                                                "responses":  {
+                                                                                  "200":  {
+                                                                                              "description":  "Listado obtenido correctamente",
+                                                                                              "content":  {
+                                                                                                              "*/*":  {
+                                                                                                                          "schema":  {
+                                                                                                                                         "$ref":  "#/components/schemas/CollectionModelEntityModelProducto"
+                                                                                                                                     }
+                                                                                                                      }
+                                                                                                          }
+                                                                                          }
+                                                                              },
+                                                                "security":  [
+                                                                                 {
+                                                                                     "bearerAuth":  [
+
+                                                                                                    ]
+                                                                                 }
+                                                                             ]
+                                                            }
+                                                },
+                  "/api/productos/categoria":  {
+                                                   "get":  {
+                                                               "tags":  [
+                                                                            "Productos"
+                                                                        ],
+                                                               "summary":  "Listar productos por categoria",
+                                                               "description":  "Filtra los productos segun su categoria",
+                                                               "operationId":  "listarProductosPorCategoria",
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "name":  "categoria",
+                                                                                      "in":  "query",
+                                                                                      "description":  "Categoria del producto",
+                                                                                      "required":  true,
+                                                                                      "schema":  {
+                                                                                                     "type":  "string"
+                                                                                                 },
+                                                                                      "example":  "Alimentos"
+                                                                                  }
+                                                                              ],
+                                                               "responses":  {
+                                                                                 "200":  {
+                                                                                             "description":  "Listado obtenido correctamente",
+                                                                                             "content":  {
+                                                                                                             "*/*":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/CollectionModelEntityModelProducto"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                                         }
+                                                                                         }
+                                                                             },
+                                                               "security":  [
+                                                                                {
+                                                                                    "bearerAuth":  [
+
+                                                                                                   ]
+                                                                                }
+                                                                            ]
+                                                           }
+                                               }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "ProductoDTO":  {
+                                                           "type":  "object",
+                                                           "properties":  {
+                                                                              "nombre":  {
+                                                                                             "type":  "string"
+                                                                                         },
+                                                                              "descripcion":  {
+                                                                                                  "type":  "string"
+                                                                                              },
+                                                                              "precio":  {
+                                                                                             "type":  "number"
+                                                                                         },
+                                                                              "stock":  {
+                                                                                            "type":  "integer",
+                                                                                            "format":  "int32"
+                                                                                        },
+                                                                              "categoria":  {
+                                                                                                "type":  "string"
+                                                                                            }
+                                                                          }
+                                                       },
+                                       "EntityModelProducto":  {
+                                                                   "type":  "object",
+                                                                   "properties":  {
+                                                                                      "id":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "format":  "int64"
+                                                                                             },
+                                                                                      "nombre":  {
+                                                                                                     "type":  "string"
+                                                                                                 },
+                                                                                      "descripcion":  {
+                                                                                                          "type":  "string"
+                                                                                                      },
+                                                                                      "precio":  {
+                                                                                                     "type":  "number"
+                                                                                                 },
+                                                                                      "stock":  {
+                                                                                                    "type":  "integer",
+                                                                                                    "format":  "int32"
+                                                                                                },
+                                                                                      "categoria":  {
+                                                                                                        "type":  "string"
+                                                                                                    },
+                                                                                      "_links":  {
+                                                                                                     "$ref":  "#/components/schemas/Links"
+                                                                                                 }
+                                                                                  }
+                                                               },
+                                       "Links":  {
+                                                     "type":  "object",
+                                                     "additionalProperties":  {
+                                                                                  "$ref":  "#/components/schemas/Link"
+                                                                              }
+                                                 },
+                                       "Producto":  {
+                                                        "type":  "object",
+                                                        "properties":  {
+                                                                           "id":  {
+                                                                                      "type":  "integer",
+                                                                                      "format":  "int64"
+                                                                                  },
+                                                                           "nombre":  {
+                                                                                          "type":  "string"
+                                                                                      },
+                                                                           "descripcion":  {
+                                                                                               "type":  "string"
+                                                                                           },
+                                                                           "precio":  {
+                                                                                          "type":  "number"
+                                                                                      },
+                                                                           "stock":  {
+                                                                                         "type":  "integer",
+                                                                                         "format":  "int32"
+                                                                                     },
+                                                                           "categoria":  {
+                                                                                             "type":  "string"
+                                                                                         }
+                                                                       }
+                                                    },
+                                       "EntityModelVenta":  {
+                                                                "type":  "object",
+                                                                "properties":  {
+                                                                                   "id":  {
+                                                                                              "type":  "integer",
+                                                                                              "format":  "int64"
+                                                                                          },
+                                                                                   "fecha":  {
+                                                                                                 "type":  "string",
+                                                                                                 "format":  "date-time"
+                                                                                             },
+                                                                                   "total":  {
+                                                                                                 "type":  "number"
+                                                                                             },
+                                                                                   "usuarioId":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 },
+                                                                                   "productos":  {
+                                                                                                     "type":  "array",
+                                                                                                     "items":  {
+                                                                                                                   "$ref":  "#/components/schemas/Producto"
+                                                                                                               }
+                                                                                                 },
+                                                                                   "_links":  {
+                                                                                                  "$ref":  "#/components/schemas/Links"
+                                                                                              }
+                                                                               }
+                                                            },
+                                       "Recompensa":  {
+                                                          "type":  "object",
+                                                          "properties":  {
+                                                                             "id":  {
+                                                                                        "type":  "integer",
+                                                                                        "format":  "int64"
+                                                                                    },
+                                                                             "puntos":  {
+                                                                                            "type":  "integer",
+                                                                                            "format":  "int32"
+                                                                                        },
+                                                                             "descripcion":  {
+                                                                                                 "type":  "string"
+                                                                                             },
+                                                                             "fecha":  {
+                                                                                           "type":  "string",
+                                                                                           "format":  "date-time"
+                                                                                       },
+                                                                             "usuarioId":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                         }
+                                                      },
+                                       "EntityModelRecompensa":  {
+                                                                     "type":  "object",
+                                                                     "properties":  {
+                                                                                        "id":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int64"
+                                                                                               },
+                                                                                        "puntos":  {
+                                                                                                       "type":  "integer",
+                                                                                                       "format":  "int32"
+                                                                                                   },
+                                                                                        "descripcion":  {
+                                                                                                            "type":  "string"
+                                                                                                        },
+                                                                                        "fecha":  {
+                                                                                                      "type":  "string",
+                                                                                                      "format":  "date-time"
+                                                                                                  },
+                                                                                        "usuarioId":  {
+                                                                                                          "type":  "integer",
+                                                                                                          "format":  "int64"
+                                                                                                      },
+                                                                                        "_links":  {
+                                                                                                       "$ref":  "#/components/schemas/Links"
+                                                                                                   }
+                                                                                    }
+                                                                 },
+                                       "CollectionModelEntityModelVenta":  {
+                                                                               "type":  "object",
+                                                                               "properties":  {
+                                                                                                  "_embedded":  {
+                                                                                                                    "type":  "object",
+                                                                                                                    "properties":  {
+                                                                                                                                       "ventaList":  {
+                                                                                                                                                         "type":  "array",
+                                                                                                                                                         "items":  {
+                                                                                                                                                                       "$ref":  "#/components/schemas/EntityModelVenta"
+                                                                                                                                                                   }
+                                                                                                                                                     }
+                                                                                                                                   }
+                                                                                                                },
+                                                                                                  "_links":  {
+                                                                                                                 "$ref":  "#/components/schemas/Links"
+                                                                                                             }
+                                                                                              }
+                                                                           },
+                                       "CollectionModelEntityModelRecompensa":  {
+                                                                                    "type":  "object",
+                                                                                    "properties":  {
+                                                                                                       "_embedded":  {
+                                                                                                                         "type":  "object",
+                                                                                                                         "properties":  {
+                                                                                                                                            "recompensaList":  {
+                                                                                                                                                                   "type":  "array",
+                                                                                                                                                                   "items":  {
+                                                                                                                                                                                 "$ref":  "#/components/schemas/EntityModelRecompensa"
+                                                                                                                                                                             }
+                                                                                                                                                               }
+                                                                                                                                        }
+                                                                                                                     },
+                                                                                                       "_links":  {
+                                                                                                                      "$ref":  "#/components/schemas/Links"
+                                                                                                                  }
+                                                                                                   }
+                                                                                },
+                                       "CollectionModelEntityModelProducto":  {
+                                                                                  "type":  "object",
+                                                                                  "properties":  {
+                                                                                                     "_embedded":  {
+                                                                                                                       "type":  "object",
+                                                                                                                       "properties":  {
+                                                                                                                                          "productoList":  {
+                                                                                                                                                               "type":  "array",
+                                                                                                                                                               "items":  {
+                                                                                                                                                                             "$ref":  "#/components/schemas/EntityModelProducto"
+                                                                                                                                                                         }
+                                                                                                                                                           }
+                                                                                                                                      }
+                                                                                                                   },
+                                                                                                     "_links":  {
+                                                                                                                    "$ref":  "#/components/schemas/Links"
+                                                                                                                }
+                                                                                                 }
+                                                                              },
+                                       "Link":  {
+                                                    "type":  "object",
+                                                    "properties":  {
+                                                                       "href":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "hreflang":  {
+                                                                                        "type":  "string"
+                                                                                    },
+                                                                       "title":  {
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                       "type":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "deprecation":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                       "profile":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                       "name":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "templated":  {
+                                                                                         "type":  "boolean"
+                                                                                     }
+                                                                   }
+                                                }
+                                   },
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   }
+}

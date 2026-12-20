@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MascotaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-veterinaria</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.veterinaria.controller</a> &gt; <span class="el_source">MascotaController.java</span></div><h1>MascotaController.java</h1><pre class="source lang-java linenums">package com.petsalud.veterinaria.controller;
+
+import com.petsalud.veterinaria.entity.Mascota;
+import com.petsalud.veterinaria.service.MascotaService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name=&quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/mascotas&quot;)
+@Tag(
+    name = &quot;Mascotas&quot;,
+    description = &quot;API para la gestion de mascotas de la clinica PETSALUD&quot;
+)
+<span class="fc" id="L29">public class MascotaController {</span>
+    @Autowired private com.petsalud.veterinaria.security.Acceso acceso;
+    @Autowired private com.petsalud.veterinaria.repository.MascotaRepository accesoRepo;
+<span class="fc" id="L32">    private void verificarId(Long id){var recurso=accesoRepo.findById(id).orElseThrow(()-&gt;new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND)); acceso.exigir(acceso.mascota(recurso));}</span>
+
+    @Autowired
+    private MascotaService mascotaService;
+
+    @Operation(
+        summary = &quot;Registrar mascota&quot;,
+        description = &quot;Registra una nueva mascota asociada a un propietario&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Mascota registrada correctamente&quot;),
+        @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Solicitud incorrecta&quot;),
+        @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuario no autenticado&quot;)
+    })
+    @PostMapping(&quot;/propietario/{propietarioId}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Mascota&gt;&gt; registrarMascota(
+            @PathVariable Long propietarioId,
+            @RequestBody Mascota mascota) { 
+<span class="fc" id="L50">        acceso.usuarioId(propietarioId);</span>
+
+<span class="fc" id="L52">        Mascota nuevaMascota =</span>
+<span class="fc" id="L53">                mascotaService.registrarMascota(mascota, propietarioId);</span>
+
+<span class="fc" id="L55">        var modelo=agregarEnlaces(nuevaMascota, propietarioId);</span>
+<span class="fc" id="L56">        return ResponseEntity.created(modelo.getRequiredLink(&quot;self&quot;).toUri()).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar mascota por ID&quot;,
+        description = &quot;Obtiene la informacion de una mascota mediante su identificador&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Mascota encontrada&quot;),
+        @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Mascota no encontrada&quot;),
+        @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuario no autenticado&quot;)
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Mascota&gt;&gt; obtenerMascotaPorId(
+            @PathVariable Long id) {
+<span class="fc" id="L71">        verificarId(id);</span>
+
+<span class="fc" id="L73">        return mascotaService.obtenerMascotaPorId(id)</span>
+<span class="fc" id="L74">                .map(mascota -&gt; ResponseEntity.ok(</span>
+<span class="fc" id="L75">                        agregarEnlaces(mascota, null)))</span>
+<span class="fc" id="L76">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Actualizar mascota&quot;,
+        description = &quot;Modifica la informacion de una mascota registrada&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Mascota actualizada&quot;),
+        @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuario no autenticado&quot;)
+    })
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Mascota&gt;&gt; actualizarMascota(
+            @PathVariable Long id,
+            @RequestBody Mascota mascota) {
+<span class="fc" id="L91">        verificarId(id);</span>
+
+<span class="fc" id="L93">        Mascota mascotaActualizada =</span>
+<span class="fc" id="L94">                mascotaService.actualizarMascota(id, mascota);</span>
+
+<span class="fc" id="L96">        return ResponseEntity.ok(</span>
+<span class="fc" id="L97">                agregarEnlaces(mascotaActualizada, null)</span>
+        );
+    }
+
+    @Operation(
+        summary = &quot;Eliminar mascota&quot;,
+        description = &quot;Elimina una mascota mediante su identificador&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Mascota eliminada&quot;),
+        @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuario no autenticado&quot;)
+    })
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarMascota(
+            @PathVariable Long id) {
+<span class="fc" id="L112">        verificarId(id);</span>
+
+<span class="fc" id="L114">        mascotaService.eliminarMascota(id);</span>
+
+<span class="fc" id="L116">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar mascotas por propietario&quot;,
+        description = &quot;Obtiene todas las mascotas asociadas a un propietario&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Listado obtenido correctamente&quot;),
+        @ApiResponse(responseCode = &quot;401&quot;, description = &quot;Usuario no autenticado&quot;)
+    })
+    @GetMapping(&quot;/propietario/{propietarioId}&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Mascota&gt;&gt;&gt;
+            listarMascotasPorPropietario(
+                    @PathVariable Long propietarioId) { 
+<span class="fc" id="L131">        acceso.usuarioId(propietarioId);</span>
+
+<span class="fc" id="L133">        List&lt;EntityModel&lt;Mascota&gt;&gt; mascotas =</span>
+<span class="fc" id="L134">                mascotaService.listarMascotasPorPropietario(propietarioId)</span>
+<span class="fc" id="L135">                        .stream()</span>
+<span class="fc" id="L136">                        .map(mascota -&gt; agregarEnlaces(</span>
+                                mascota, propietarioId))
+<span class="fc" id="L138">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L140">        CollectionModel&lt;EntityModel&lt;Mascota&gt;&gt; coleccion =</span>
+<span class="fc" id="L141">                CollectionModel.of(mascotas);</span>
+
+<span class="fc" id="L143">        coleccion.add(</span>
+<span class="fc" id="L144">                linkTo(methodOn(MascotaController.class)</span>
+<span class="fc" id="L145">                        .listarMascotasPorPropietario(propietarioId))</span>
+<span class="fc" id="L146">                        .withSelfRel()</span>
+        );
+
+<span class="fc" id="L149">        return ResponseEntity.ok(coleccion);</span>
+    }
+
+    private EntityModel&lt;Mascota&gt; agregarEnlaces(
+            Mascota mascota, Long propietarioId) {
+
+<span class="fc" id="L155">        EntityModel&lt;Mascota&gt; recurso = EntityModel.of(mascota);</span>
+
+<span class="fc" id="L157">        recurso.add(</span>
+<span class="fc" id="L158">                linkTo(methodOn(MascotaController.class)</span>
+<span class="fc" id="L159">                        .obtenerMascotaPorId(mascota.getId()))</span>
+<span class="fc" id="L160">                        .withSelfRel()</span>
+        );
+
+<span class="fc" id="L163">        recurso.add(</span>
+<span class="fc" id="L164">                linkTo(methodOn(MascotaController.class)</span>
+<span class="fc" id="L165">                        .actualizarMascota(mascota.getId(), null))</span>
+<span class="fc" id="L166">                        .withRel(&quot;actualizar&quot;)</span>
+        );
+
+<span class="fc" id="L169">        recurso.add(</span>
+<span class="fc" id="L170">                linkTo(methodOn(MascotaController.class)</span>
+<span class="fc" id="L171">                        .eliminarMascota(mascota.getId()))</span>
+<span class="fc" id="L172">                        .withRel(&quot;eliminar&quot;)</span>
+        );
+
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (propietarioId != null) {</span>
+<span class="fc" id="L176">            recurso.add(</span>
+<span class="fc" id="L177">                    linkTo(methodOn(MascotaController.class)</span>
+<span class="fc" id="L178">                            .listarMascotasPorPropietario(propietarioId))</span>
+<span class="fc" id="L179">                            .withRel(&quot;mascotas-propietario&quot;)</span>
+            );
+        }
+
+<span class="fc" id="L183">        return recurso;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

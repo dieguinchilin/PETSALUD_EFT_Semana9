@@ -1,0 +1,14 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+ms-comercial,com.petsalud.comercial,ComercialApplication,5,3,0,0,2,1,1,1,1,1
+ms-comercial,com.petsalud.comercial.security,Acceso,86,6,16,0,18,3,15,1,7,1
+ms-comercial,com.petsalud.comercial.security,SecurityConfig,14,234,2,2,0,18,2,11,0,11
+ms-comercial,com.petsalud.comercial.service,VentaServiceImpl,0,115,0,10,0,25,0,11,0,6
+ms-comercial,com.petsalud.comercial.service,ProductoServiceImpl,0,90,0,2,0,19,0,11,0,10
+ms-comercial,com.petsalud.comercial.service,RecompensaServiceImpl,0,44,0,0,0,10,0,6,0,6
+ms-comercial,com.petsalud.comercial.repository,UsuarioRepository,71,9,2,0,19,3,5,1,4,1
+ms-comercial,com.petsalud.comercial.dto,ProductoDTO,0,36,0,0,0,8,0,2,0,2
+ms-comercial,com.petsalud.comercial.config,OpenApiConfig,0,3,0,0,0,1,0,1,0,1
+ms-comercial,com.petsalud.comercial.controller,VentaController,0,159,0,0,0,40,0,9,0,9
+ms-comercial,com.petsalud.comercial.controller,ApiErrors,22,24,1,1,4,3,5,3,4,3
+ms-comercial,com.petsalud.comercial.controller,ProductoController,0,222,0,0,0,68,0,10,0,10
+ms-comercial,com.petsalud.comercial.controller,RecompensaController,0,143,0,0,0,33,0,9,0,9

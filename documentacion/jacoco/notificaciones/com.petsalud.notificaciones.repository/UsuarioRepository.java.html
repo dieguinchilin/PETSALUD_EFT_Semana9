@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-notificaciones</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.notificaciones.repository</a> &gt; <span class="el_source">UsuarioRepository.java</span></div><h1>UsuarioRepository.java</h1><pre class="source lang-java linenums">package com.petsalud.notificaciones.repository;
+
+import com.petsalud.notificaciones.entity.Usuario;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import java.util.Optional;
+
+@Component
+public class UsuarioRepository {
+
+    private final RestClient cliente;
+
+    public UsuarioRepository(
+<span class="fc" id="L21">        @Value(&quot;${usuarios.url:http://localhost:8084}&quot;) String url) {</span>
+<span class="fc" id="L22">        this.cliente = RestClient.builder().baseUrl(url).build();</span>
+<span class="fc" id="L23">    }</span>
+
+    public Optional&lt;Usuario&gt; findById(Long id) {
+<span class="nc" id="L26">        return consultar(&quot;/api/usuarios/{id}&quot;, id);</span>
+    }
+
+    public Optional&lt;Usuario&gt; findVeterinarioById(Long id) {
+<span class="nc" id="L30">        return consultar(&quot;/api/veterinarios/{id}&quot;, id);</span>
+    }
+
+    private Optional&lt;Usuario&gt; consultar(String ruta, Long id) {
+
+<span class="nc" id="L35">        var auth = SecurityContextHolder.getContext().getAuthentication();</span>
+
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (!(auth instanceof JwtAuthenticationToken jwt)) {</span>
+<span class="nc" id="L38">            throw new ResponseStatusException(</span>
+                HttpStatus.UNAUTHORIZED, &quot;JWT requerido&quot;);
+        }
+
+        try {
+<span class="nc" id="L43">            return Optional.ofNullable(</span>
+<span class="nc" id="L44">                cliente.get()</span>
+<span class="nc" id="L45">                    .uri(ruta, id)</span>
+<span class="nc" id="L46">                    .headers(h -&gt; h.setBearerAuth(</span>
+<span class="nc" id="L47">                        jwt.getToken().getTokenValue()))</span>
+<span class="nc" id="L48">                    .retrieve()</span>
+<span class="nc" id="L49">                    .body(Usuario.class)</span>
+            );
+<span class="nc" id="L51">        } catch (HttpClientErrorException.NotFound e) {</span>
+<span class="nc" id="L52">            return Optional.empty();</span>
+<span class="nc" id="L53">        } catch (HttpClientErrorException e) {</span>
+<span class="nc" id="L54">            throw new ResponseStatusException(</span>
+<span class="nc" id="L55">                e.getStatusCode(), &quot;Consulta de usuario rechazada&quot;);</span>
+<span class="nc" id="L56">        } catch (ResourceAccessException e) {</span>
+<span class="nc" id="L57">            throw new ResponseStatusException(</span>
+                HttpStatus.SERVICE_UNAVAILABLE,
+                &quot;Microservicio de usuarios no disponible&quot;);
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

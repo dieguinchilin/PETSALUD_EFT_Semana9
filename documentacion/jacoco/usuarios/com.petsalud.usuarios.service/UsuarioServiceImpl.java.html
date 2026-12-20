@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-usuarios</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.usuarios.service</a> &gt; <span class="el_source">UsuarioServiceImpl.java</span></div><h1>UsuarioServiceImpl.java</h1><pre class="source lang-java linenums">
+package com.petsalud.usuarios.service;
+
+import com.petsalud.usuarios.entity.Usuario;
+import com.petsalud.usuarios.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+<span class="fc" id="L14">public class UsuarioServiceImpl implements UsuarioService {</span>
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public Usuario registrarUsuario(Usuario usuario) {
+
+<span class="fc" id="L25">        Optional&lt;Usuario&gt; usuarioExistente =</span>
+<span class="fc" id="L26">                usuarioRepository.findByEmail(usuario.getEmail());</span>
+
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (usuarioExistente.isPresent()) {</span>
+<span class="fc" id="L29">            throw new IllegalArgumentException(</span>
+                    &quot;El email ya esta registrado&quot;);
+        }
+
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (usuario.getPassword() == null ||</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                usuario.getPassword().isBlank()) {</span>
+<span class="fc" id="L35">            throw new IllegalArgumentException(</span>
+                    &quot;La password es obligatoria&quot;);
+        }
+
+        // Impedir registros con roles privilegiados
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (usuario.getRol() == null ||</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                !&quot;CLIENTE&quot;.equals(usuario.getRol().toString())) {</span>
+<span class="fc" id="L42">            throw new IllegalArgumentException(</span>
+                    &quot;Solo se permite registrar clientes&quot;);
+        }
+
+        // Generar hash seguro con BCrypt
+<span class="fc" id="L47">        usuario.setPassword(</span>
+<span class="fc" id="L48">                passwordEncoder.encode(usuario.getPassword())</span>
+        );
+
+        // Permitir que la base de datos genere el ID
+<span class="fc" id="L52">        usuario.setId(null);</span>
+
+<span class="fc" id="L54">        return usuarioRepository.save(usuario);</span>
+    }
+
+    @Override
+    public Optional&lt;Usuario&gt; obtenerUsuarioPorId(Long id) {
+<span class="fc" id="L59">        return usuarioRepository.findById(id);</span>
+    }
+
+    @Override
+    public Optional&lt;Usuario&gt; obtenerUsuarioPorEmail(String email) {
+<span class="fc" id="L64">        return usuarioRepository.findByEmail(email);</span>
+    }
+
+    @Override
+    public Usuario actualizarUsuario(
+            Long id, Usuario usuarioActualizado) {
+
+<span class="fc" id="L71">        return usuarioRepository.findById(id).map(usuario -&gt; {</span>
+
+<span class="fc" id="L73">            usuario.setNombre(usuarioActualizado.getNombre());</span>
+<span class="fc" id="L74">            usuario.setApellido(usuarioActualizado.getApellido());</span>
+<span class="fc" id="L75">            usuario.setTelefono(usuarioActualizado.getTelefono());</span>
+<span class="fc" id="L76">            usuario.setDireccion(usuarioActualizado.getDireccion());</span>
+
+<span class="fc" id="L78">            return usuarioRepository.save(usuario);</span>
+
+<span class="fc" id="L80">        }).orElseThrow(() -&gt;</span>
+<span class="fc" id="L81">                new IllegalArgumentException(&quot;Usuario no encontrado&quot;));</span>
+    }
+
+    @Override
+    public void eliminarUsuario(Long id) {
+<span class="fc" id="L86">        usuarioRepository.deleteById(id);</span>
+<span class="fc" id="L87">    }</span>
+
+    @Override
+    public List&lt;Usuario&gt; listarUsuarios() {
+<span class="fc" id="L91">        return usuarioRepository.findAll();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

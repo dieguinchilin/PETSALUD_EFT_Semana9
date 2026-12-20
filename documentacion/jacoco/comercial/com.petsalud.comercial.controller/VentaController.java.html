@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VentaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-comercial</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.comercial.controller</a> &gt; <span class="el_source">VentaController.java</span></div><h1>VentaController.java</h1><pre class="source lang-java linenums">
+package com.petsalud.comercial.controller;
+
+import com.petsalud.comercial.entity.Venta;
+import com.petsalud.comercial.service.VentaService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name=&quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/ventas&quot;)
+@Tag(
+    name = &quot;Ventas&quot;,
+    description = &quot;Gestion de ventas y transacciones de PETSALUD&quot;
+)
+<span class="fc" id="L31">public class VentaController {</span>
+    @Autowired private com.petsalud.comercial.security.Acceso acceso;
+    @Autowired private com.petsalud.comercial.repository.VentaRepository accesoRepo;
+<span class="fc" id="L34">    private void verificarId(Long id){var recurso=accesoRepo.findById(id).orElseThrow(()-&gt;new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND)); acceso.exigir(acceso.usuario(recurso.getUsuarioId()));}</span>
+
+    @Autowired
+    private VentaService ventaService;
+
+    @Operation(
+        summary = &quot;Realizar venta&quot;,
+        description = &quot;Registra una venta de productos asociada a un usuario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Venta registrada correctamente&quot;
+    )
+    @PostMapping
+    public ResponseEntity&lt;EntityModel&lt;Venta&gt;&gt; realizarVenta(
+            @Parameter(description = &quot;ID del usuario&quot;)
+            @RequestParam Long usuarioId,
+
+            @RequestBody List&lt;Long&gt; productosIds) { 
+<span class="fc" id="L53">        acceso.usuarioId(usuarioId);</span>
+
+<span class="fc" id="L55">        Venta nuevaVenta =</span>
+<span class="fc" id="L56">                ventaService.realizarVenta(</span>
+                        usuarioId,
+                        productosIds
+                );
+
+<span class="fc" id="L61">        var modelo = crearModelo(nuevaVenta);</span>
+<span class="fc" id="L62">        return ResponseEntity.created(modelo.getRequiredLink(&quot;self&quot;).toUri()).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar venta por ID&quot;,
+        description = &quot;Obtiene los datos de una venta registrada&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Venta encontrada&quot;
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Venta no encontrada&quot;
+        )
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Venta&gt;&gt; obtenerVentaPorId(
+            @Parameter(description = &quot;ID de la venta&quot;)
+            @PathVariable Long id) {
+<span class="fc" id="L83">        verificarId(id);</span>
+
+<span class="fc" id="L85">        return ventaService.obtenerVentaPorId(id)</span>
+<span class="fc" id="L86">                .map(venta -&gt;</span>
+<span class="fc" id="L87">                        ResponseEntity.ok(crearModelo(venta)))</span>
+<span class="fc" id="L88">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar ventas por usuario&quot;,
+        description = &quot;Obtiene las ventas asociadas a un usuario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping(&quot;/usuario/{usuarioId}&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Venta&gt;&gt;&gt; listarVentasPorUsuario(
+            @Parameter(description = &quot;ID del usuario&quot;)
+            @PathVariable Long usuarioId) { 
+<span class="fc" id="L103">        acceso.usuarioId(usuarioId);</span>
+
+<span class="fc" id="L105">        List&lt;EntityModel&lt;Venta&gt;&gt; ventas =</span>
+<span class="fc" id="L106">                ventaService.listarVentasPorUsuario(usuarioId)</span>
+<span class="fc" id="L107">                        .stream()</span>
+<span class="fc" id="L108">                        .map(this::crearModelo)</span>
+<span class="fc" id="L109">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L111">        return ResponseEntity.ok(</span>
+<span class="fc" id="L112">                CollectionModel.of(</span>
+                        ventas,
+<span class="fc" id="L114">                        linkTo(methodOn(VentaController.class)</span>
+<span class="fc" id="L115">                                .listarVentasPorUsuario(usuarioId))</span>
+<span class="fc" id="L116">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Listar todas las ventas&quot;,
+        description = &quot;Obtiene todas las ventas registradas en PETSALUD&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Venta&gt;&gt;&gt; listarTodasLasVentas() {
+
+<span class="fc" id="L132">        List&lt;EntityModel&lt;Venta&gt;&gt; ventas =</span>
+<span class="fc" id="L133">                ventaService.listarTodasLasVentas()</span>
+<span class="fc" id="L134">                        .stream()</span>
+<span class="fc" id="L135">                        .map(this::crearModelo)</span>
+<span class="fc" id="L136">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L138">        return ResponseEntity.ok(</span>
+<span class="fc" id="L139">                CollectionModel.of(</span>
+                        ventas,
+<span class="fc" id="L141">                        linkTo(methodOn(VentaController.class)</span>
+<span class="fc" id="L142">                                .listarTodasLasVentas())</span>
+<span class="fc" id="L143">                                .withSelfRel()</span>
+                )
+        );
+    }
+
+    // Generacion de enlaces HATEOAS
+    private EntityModel&lt;Venta&gt; crearModelo(Venta venta) {
+
+<span class="fc" id="L151">        return EntityModel.of(</span>
+                venta,
+
+<span class="fc" id="L154">                linkTo(methodOn(VentaController.class)</span>
+<span class="fc" id="L155">                        .obtenerVentaPorId(venta.getId()))</span>
+<span class="fc" id="L156">                        .withSelfRel(),</span>
+
+<span class="fc" id="L158">                linkTo(methodOn(VentaController.class)</span>
+<span class="fc" id="L159">                        .listarTodasLasVentas())</span>
+<span class="fc" id="L160">                        .withRel(&quot;ventas&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

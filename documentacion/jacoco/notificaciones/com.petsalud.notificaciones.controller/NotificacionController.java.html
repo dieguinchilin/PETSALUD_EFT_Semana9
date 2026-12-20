@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NotificacionController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-notificaciones</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.notificaciones.controller</a> &gt; <span class="el_source">NotificacionController.java</span></div><h1>NotificacionController.java</h1><pre class="source lang-java linenums">package com.petsalud.notificaciones.controller;
+
+import com.petsalud.notificaciones.entity.Notificacion;
+import com.petsalud.notificaciones.service.NotificacionService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name=&quot;bearerAuth&quot;)
+@RestController
+@RequestMapping(&quot;/api/notificaciones&quot;)
+@Tag(
+    name = &quot;Notificaciones&quot;,
+    description = &quot;Gestion de notificaciones de PETSALUD&quot;
+)
+<span class="fc" id="L30">public class NotificacionController {</span>
+    @Autowired private com.petsalud.notificaciones.security.Acceso acceso;
+    @Autowired private com.petsalud.notificaciones.repository.NotificacionRepository accesoRepo;
+<span class="fc" id="L33">    private void verificarId(Long id){var recurso=accesoRepo.findById(id).orElseThrow(()-&gt;new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND)); acceso.exigir(acceso.usuario(recurso.getUsuarioId()));}</span>
+
+    @Autowired
+    private NotificacionService notificacionService;
+
+    @Operation(
+        summary = &quot;Enviar notificacion&quot;,
+        description = &quot;Registra una notificacion para un usuario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Notificacion registrada correctamente&quot;
+    )
+    @PostMapping(&quot;/usuario/{usuarioId}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Notificacion&gt;&gt; enviarNotificacion(
+            @Parameter(description = &quot;ID del usuario&quot;)
+            @PathVariable Long usuarioId,
+            @RequestBody Notificacion notificacion) { 
+<span class="fc" id="L51">        acceso.usuarioId(usuarioId);</span>
+
+<span class="fc" id="L53">        Notificacion nuevaNotificacion =</span>
+<span class="fc" id="L54">                notificacionService.enviarNotificacion(</span>
+                        usuarioId,
+                        notificacion
+                );
+
+<span class="fc" id="L59">        var modelo = crearModelo(nuevaNotificacion);</span>
+<span class="fc" id="L60">        return ResponseEntity.created(modelo.getRequiredLink(&quot;self&quot;).toUri()).body(modelo);</span>
+    }
+
+    @Operation(
+        summary = &quot;Consultar notificacion por ID&quot;,
+        description = &quot;Obtiene una notificacion especifica&quot;
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Notificacion encontrada&quot;
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Notificacion no encontrada&quot;
+        )
+    })
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Notificacion&gt;&gt; obtenerNotificacionPorId(
+            @PathVariable Long id) {
+<span class="fc" id="L80">        verificarId(id);</span>
+
+<span class="fc" id="L82">        return notificacionService.obtenerNotificacionPorId(id)</span>
+<span class="fc" id="L83">                .map(notificacion -&gt;</span>
+<span class="fc" id="L84">                        ResponseEntity.ok(crearModelo(notificacion)))</span>
+<span class="fc" id="L85">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    @Operation(
+        summary = &quot;Listar notificaciones por usuario&quot;,
+        description = &quot;Obtiene todas las notificaciones de un usuario&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping(&quot;/usuario/{usuarioId}&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Notificacion&gt;&gt;&gt; listarNotificacionesPorUsuario(
+            @PathVariable Long usuarioId) { 
+<span class="fc" id="L99">        acceso.usuarioId(usuarioId);</span>
+
+<span class="fc" id="L101">        List&lt;EntityModel&lt;Notificacion&gt;&gt; notificaciones =</span>
+<span class="fc" id="L102">                notificacionService.listarNotificacionesPorUsuario(usuarioId)</span>
+<span class="fc" id="L103">                        .stream()</span>
+<span class="fc" id="L104">                        .map(this::crearModelo)</span>
+<span class="fc" id="L105">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L107">        return ResponseEntity.ok(</span>
+<span class="fc" id="L108">                CollectionModel.of(</span>
+                        notificaciones,
+<span class="fc" id="L110">                        linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L111">                                .listarNotificacionesPorUsuario(usuarioId))</span>
+<span class="fc" id="L112">                                .withSelfRel(),</span>
+
+<span class="fc" id="L114">                        linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L115">                                .listarNotificacionesNoLeidas(usuarioId))</span>
+<span class="fc" id="L116">                                .withRel(&quot;no-leidas&quot;)</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Listar notificaciones no leidas&quot;,
+        description = &quot;Obtiene las notificaciones pendientes de lectura&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;200&quot;,
+        description = &quot;Listado obtenido correctamente&quot;
+    )
+    @GetMapping(&quot;/usuario/{usuarioId}/no-leidas&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Notificacion&gt;&gt;&gt; listarNotificacionesNoLeidas(
+            @PathVariable Long usuarioId) { 
+<span class="fc" id="L132">        acceso.usuarioId(usuarioId);</span>
+
+<span class="fc" id="L134">        List&lt;EntityModel&lt;Notificacion&gt;&gt; notificaciones =</span>
+<span class="fc" id="L135">                notificacionService.listarNotificacionesNoLeidas(usuarioId)</span>
+<span class="fc" id="L136">                        .stream()</span>
+<span class="fc" id="L137">                        .map(this::crearModelo)</span>
+<span class="fc" id="L138">                        .collect(Collectors.toList());</span>
+
+<span class="fc" id="L140">        return ResponseEntity.ok(</span>
+<span class="fc" id="L141">                CollectionModel.of(</span>
+                        notificaciones,
+<span class="fc" id="L143">                        linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L144">                                .listarNotificacionesNoLeidas(usuarioId))</span>
+<span class="fc" id="L145">                                .withSelfRel(),</span>
+
+<span class="fc" id="L147">                        linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L148">                                .listarNotificacionesPorUsuario(usuarioId))</span>
+<span class="fc" id="L149">                                .withRel(&quot;todas&quot;)</span>
+                )
+        );
+    }
+
+    @Operation(
+        summary = &quot;Marcar notificacion como leida&quot;,
+        description = &quot;Actualiza el estado de lectura de una notificacion&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;204&quot;,
+        description = &quot;Notificacion marcada como leida&quot;
+    )
+    @PutMapping(&quot;/{id}/leida&quot;)
+    public ResponseEntity&lt;Void&gt; marcarComoLeida(
+            @PathVariable Long id) {
+<span class="fc" id="L165">        verificarId(id);</span>
+
+<span class="fc" id="L167">        notificacionService.marcarComoLeida(id);</span>
+
+<span class="fc" id="L169">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @Operation(
+        summary = &quot;Eliminar notificacion&quot;,
+        description = &quot;Elimina una notificacion registrada&quot;
+    )
+    @ApiResponse(
+        responseCode = &quot;204&quot;,
+        description = &quot;Notificacion eliminada correctamente&quot;
+    )
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminarNotificacion(
+            @PathVariable Long id) {
+<span class="fc" id="L183">        verificarId(id);</span>
+
+<span class="fc" id="L185">        notificacionService.eliminarNotificacion(id);</span>
+
+<span class="fc" id="L187">        return ResponseEntity.noContent().build();</span>
+    }
+
+    // Generacion de enlaces HATEOAS
+    private EntityModel&lt;Notificacion&gt; crearModelo(
+            Notificacion notificacion) {
+
+<span class="fc" id="L194">        return EntityModel.of(</span>
+                notificacion,
+
+<span class="fc" id="L197">                linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L198">                        .obtenerNotificacionPorId(notificacion.getId()))</span>
+<span class="fc" id="L199">                        .withSelfRel(),</span>
+
+<span class="fc" id="L201">                linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L202">                        .marcarComoLeida(notificacion.getId()))</span>
+<span class="fc" id="L203">                        .withRel(&quot;marcar-leida&quot;),</span>
+
+<span class="fc" id="L205">                linkTo(methodOn(NotificacionController.class)</span>
+<span class="fc" id="L206">                        .eliminarNotificacion(notificacion.getId()))</span>
+<span class="fc" id="L207">                        .withRel(&quot;eliminar&quot;)</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

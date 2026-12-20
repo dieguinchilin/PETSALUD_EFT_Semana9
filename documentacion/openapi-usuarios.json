@@ -1,0 +1,443 @@
+﻿{
+    "openapi":  "3.0.1",
+    "info":  {
+                 "title":  "PETSALUD EFT",
+                 "version":  "9"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8084",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Usuarios",
+                     "description":  "Gestion de usuarios de PETSALUD"
+                 }
+             ],
+    "paths":  {
+                  "/api/usuarios/{id}":  {
+                                             "get":  {
+                                                         "tags":  [
+                                                                      "Usuarios"
+                                                                  ],
+                                                         "summary":  "Consultar usuario por ID",
+                                                         "description":  "Obtiene los datos de un usuario registrado",
+                                                         "operationId":  "obtenerUsuarioPorId",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "description":  "ID del usuario",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "responses":  {
+                                                                           "200":  {
+                                                                                       "description":  "Usuario encontrado",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelUsuario"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Usuario no encontrado",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelUsuario"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   }
+                                                                       },
+                                                         "security":  [
+                                                                          {
+                                                                              "bearerAuth":  [
+
+                                                                                             ]
+                                                                          }
+                                                                      ]
+                                                     },
+                                             "put":  {
+                                                         "tags":  [
+                                                                      "Usuarios"
+                                                                  ],
+                                                         "summary":  "Actualizar usuario",
+                                                         "description":  "Modifica los datos de un usuario existente",
+                                                         "operationId":  "actualizarUsuario",
+                                                         "parameters":  [
+                                                                            {
+                                                                                "name":  "id",
+                                                                                "in":  "path",
+                                                                                "description":  "ID del usuario",
+                                                                                "required":  true,
+                                                                                "schema":  {
+                                                                                               "type":  "integer",
+                                                                                               "format":  "int64"
+                                                                                           }
+                                                                            }
+                                                                        ],
+                                                         "requestBody":  {
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/Usuario"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         },
+                                                                             "required":  true
+                                                                         },
+                                                         "responses":  {
+                                                                           "200":  {
+                                                                                       "description":  "Usuario actualizado correctamente",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/EntityModelUsuario"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   }
+                                                                       },
+                                                         "security":  [
+                                                                          {
+                                                                              "bearerAuth":  [
+
+                                                                                             ]
+                                                                          }
+                                                                      ]
+                                                     },
+                                             "delete":  {
+                                                            "tags":  [
+                                                                         "Usuarios"
+                                                                     ],
+                                                            "summary":  "Eliminar usuario",
+                                                            "description":  "Elimina un usuario registrado en el sistema",
+                                                            "operationId":  "eliminarUsuario",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "description":  "ID del usuario",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "204":  {
+                                                                                          "description":  "Usuario eliminado correctamente"
+                                                                                      }
+                                                                          },
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ]
+                                                        }
+                                         },
+                  "/api/usuarios/registro":  {
+                                                 "post":  {
+                                                              "tags":  [
+                                                                           "Usuarios"
+                                                                       ],
+                                                              "summary":  "Registrar usuario",
+                                                              "description":  "Registra un nuevo usuario en el sistema",
+                                                              "operationId":  "registrarUsuario",
+                                                              "requestBody":  {
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "$ref":  "#/components/schemas/Usuario"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              },
+                                                                                  "required":  true
+                                                                              },
+                                                              "responses":  {
+                                                                                "201":  {
+                                                                                            "description":  "Usuario registrado correctamente",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/EntityModelUsuario"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        }
+                                                                            },
+                                                              "security":  [
+                                                                               {
+                                                                                   "bearerAuth":  [
+
+                                                                                                  ]
+                                                                               }
+                                                                           ]
+                                                          }
+                                             },
+                  "/api/login":  {
+                                     "post":  {
+                                                  "tags":  [
+                                                               "auth-controller"
+                                                           ],
+                                                  "operationId":  "login",
+                                                  "requestBody":  {
+                                                                      "content":  {
+                                                                                      "application/json":  {
+                                                                                                               "schema":  {
+                                                                                                                              "$ref":  "#/components/schemas/Login"
+                                                                                                                          }
+                                                                                                           }
+                                                                                  },
+                                                                      "required":  true
+                                                                  },
+                                                  "responses":  {
+                                                                    "200":  {
+                                                                                "description":  "OK",
+                                                                                "content":  {
+                                                                                                "*/*":  {
+                                                                                                            "schema":  {
+                                                                                                                           "type":  "object",
+                                                                                                                           "additionalProperties":  {
+                                                                                                                                                        "type":  "object"
+                                                                                                                                                    }
+                                                                                                                       }
+                                                                                                        }
+                                                                                            }
+                                                                            }
+                                                                }
+                                              }
+                                 },
+                  "/api/veterinarios/{id}":  {
+                                                 "get":  {
+                                                             "tags":  [
+                                                                          "veterinario-consulta-controller"
+                                                                      ],
+                                                             "operationId":  "consultar",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "id",
+                                                                                    "in":  "path",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int64"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "OK",
+                                                                                           "content":  {
+                                                                                                           "*/*":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "type":  "object",
+                                                                                                                                      "additionalProperties":  {
+                                                                                                                                                                   "type":  "object"
+                                                                                                                                                               }
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         }
+                                             },
+                  "/api/usuarios":  {
+                                        "get":  {
+                                                    "tags":  [
+                                                                 "Usuarios"
+                                                             ],
+                                                    "summary":  "Listar usuarios",
+                                                    "description":  "Obtiene el listado de usuarios registrados",
+                                                    "operationId":  "listarUsuarios",
+                                                    "responses":  {
+                                                                      "200":  {
+                                                                                  "description":  "Listado obtenido correctamente",
+                                                                                  "content":  {
+                                                                                                  "*/*":  {
+                                                                                                              "schema":  {
+                                                                                                                             "$ref":  "#/components/schemas/CollectionModelEntityModelUsuario"
+                                                                                                                         }
+                                                                                                          }
+                                                                                              }
+                                                                              }
+                                                                  },
+                                                    "security":  [
+                                                                     {
+                                                                         "bearerAuth":  [
+
+                                                                                        ]
+                                                                     }
+                                                                 ]
+                                                }
+                                    }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "Usuario":  {
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "id":  {
+                                                                                     "type":  "integer",
+                                                                                     "format":  "int64"
+                                                                                 },
+                                                                          "email":  {
+                                                                                        "type":  "string"
+                                                                                    },
+                                                                          "password":  {
+                                                                                           "type":  "string",
+                                                                                           "writeOnly":  true
+                                                                                       },
+                                                                          "nombre":  {
+                                                                                         "type":  "string"
+                                                                                     },
+                                                                          "apellido":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                          "telefono":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                          "direccion":  {
+                                                                                            "type":  "string"
+                                                                                        },
+                                                                          "rol":  {
+                                                                                      "type":  "string",
+                                                                                      "enum":  [
+                                                                                                   "CLIENTE",
+                                                                                                   "VETERINARIO",
+                                                                                                   "ADMIN"
+                                                                                               ]
+                                                                                  }
+                                                                      }
+                                                   },
+                                       "EntityModelUsuario":  {
+                                                                  "type":  "object",
+                                                                  "properties":  {
+                                                                                     "id":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            },
+                                                                                     "email":  {
+                                                                                                   "type":  "string"
+                                                                                               },
+                                                                                     "password":  {
+                                                                                                      "type":  "string",
+                                                                                                      "writeOnly":  true
+                                                                                                  },
+                                                                                     "nombre":  {
+                                                                                                    "type":  "string"
+                                                                                                },
+                                                                                     "apellido":  {
+                                                                                                      "type":  "string"
+                                                                                                  },
+                                                                                     "telefono":  {
+                                                                                                      "type":  "string"
+                                                                                                  },
+                                                                                     "direccion":  {
+                                                                                                       "type":  "string"
+                                                                                                   },
+                                                                                     "rol":  {
+                                                                                                 "type":  "string",
+                                                                                                 "enum":  [
+                                                                                                              "CLIENTE",
+                                                                                                              "VETERINARIO",
+                                                                                                              "ADMIN"
+                                                                                                          ]
+                                                                                             },
+                                                                                     "_links":  {
+                                                                                                    "$ref":  "#/components/schemas/Links"
+                                                                                                }
+                                                                                 }
+                                                              },
+                                       "Links":  {
+                                                     "type":  "object",
+                                                     "additionalProperties":  {
+                                                                                  "$ref":  "#/components/schemas/Link"
+                                                                              }
+                                                 },
+                                       "Login":  {
+                                                     "required":  [
+                                                                      "email",
+                                                                      "password"
+                                                                  ],
+                                                     "type":  "object",
+                                                     "properties":  {
+                                                                        "email":  {
+                                                                                      "type":  "string"
+                                                                                  },
+                                                                        "password":  {
+                                                                                         "type":  "string"
+                                                                                     }
+                                                                    }
+                                                 },
+                                       "CollectionModelEntityModelUsuario":  {
+                                                                                 "type":  "object",
+                                                                                 "properties":  {
+                                                                                                    "_embedded":  {
+                                                                                                                      "type":  "object",
+                                                                                                                      "properties":  {
+                                                                                                                                         "usuarioList":  {
+                                                                                                                                                             "type":  "array",
+                                                                                                                                                             "items":  {
+                                                                                                                                                                           "$ref":  "#/components/schemas/EntityModelUsuario"
+                                                                                                                                                                       }
+                                                                                                                                                         }
+                                                                                                                                     }
+                                                                                                                  },
+                                                                                                    "_links":  {
+                                                                                                                   "$ref":  "#/components/schemas/Links"
+                                                                                                               }
+                                                                                                }
+                                                                             },
+                                       "Link":  {
+                                                    "type":  "object",
+                                                    "properties":  {
+                                                                       "href":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "hreflang":  {
+                                                                                        "type":  "string"
+                                                                                    },
+                                                                       "title":  {
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                       "type":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "deprecation":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                       "profile":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                       "name":  {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                       "templated":  {
+                                                                                         "type":  "boolean"
+                                                                                     }
+                                                                   }
+                                                }
+                                   },
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   }
+}

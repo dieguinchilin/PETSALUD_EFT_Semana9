@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VeterinarioConsultaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-usuarios</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.usuarios.controller</a> &gt; <span class="el_source">VeterinarioConsultaController.java</span></div><h1>VeterinarioConsultaController.java</h1><pre class="source lang-java linenums">package com.petsalud.usuarios.controller;
+
+import com.petsalud.usuarios.repository.UsuarioRepository;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/veterinarios&quot;)
+public class VeterinarioConsultaController {
+
+    private final UsuarioRepository usuarios;
+
+    public VeterinarioConsultaController(
+<span class="fc" id="L16">            UsuarioRepository usuarios) {</span>
+<span class="fc" id="L17">        this.usuarios = usuarios;</span>
+<span class="fc" id="L18">    }</span>
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Map&lt;String, Object&gt; consultar(@PathVariable Long id) {
+
+<span class="nc" id="L23">        var usuario = usuarios.findById(id)</span>
+<span class="nc" id="L24">            .filter(u -&gt; &quot;VETERINARIO&quot;.equals(u.getRol().name()))</span>
+<span class="nc" id="L25">            .orElseThrow(() -&gt; new ResponseStatusException(</span>
+                HttpStatus.NOT_FOUND,
+                &quot;Veterinario no encontrado&quot;));
+
+<span class="nc" id="L29">        return Map.of(</span>
+<span class="nc" id="L30">            &quot;id&quot;, usuario.getId(),</span>
+<span class="nc" id="L31">            &quot;rol&quot;, usuario.getRol().name()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

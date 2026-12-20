@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-usuarios</a> &gt; <a href="index.source.html" class="el_package">com.petsalud.usuarios.security</a> &gt; <span class="el_source">SecurityConfig.java</span></div><h1>SecurityConfig.java</h1><pre class="source lang-java linenums">package com.petsalud.usuarios.security;
+import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.crypto.password.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.server.resource.authentication.*;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.SecureRandom;
+import java.util.Base64;
+@Configuration @EnableMethodSecurity
+<span class="fc" id="L20">public class SecurityConfig {</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed."> @Bean SecretKey jwtKey(){ String value=System.getenv(&quot;PETSALUD_JWT_SECRET&quot;); byte[] key; if(value==null){key=new byte[32];new SecureRandom().nextBytes(key);}else{key=Base64.getDecoder().decode(value);} if(key.length&lt;32)throw new IllegalArgumentException(&quot;JWT secret requiere 32 bytes&quot;); return new SecretKeySpec(key,&quot;HmacSHA256&quot;); }</span>
+<span class="fc" id="L22"> @Bean JwtEncoder jwtEncoder(SecretKey key){return new NimbusJwtEncoder(new ImmutableSecret&lt;&gt;(key));}</span>
+<span class="fc" id="L23"> @Bean JwtDecoder jwtDecoder(SecretKey key){return NimbusJwtDecoder.withSecretKey(key).build();}</span>
+ @Bean SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+<span class="fc" id="L25">  JwtGrantedAuthoritiesConverter roles=new JwtGrantedAuthoritiesConverter();roles.setAuthoritiesClaimName(&quot;roles&quot;);roles.setAuthorityPrefix(&quot;&quot;);</span>
+<span class="fc" id="L26">  JwtAuthenticationConverter converter=new JwtAuthenticationConverter();converter.setJwtGrantedAuthoritiesConverter(roles);</span>
+<span class="fc" id="L27">  return http.csrf(c-&gt;c.disable()).sessionManagement(s-&gt;s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))</span>
+<span class="fc" id="L28">   .authorizeHttpRequests(a-&gt;a.requestMatchers(&quot;/swagger-ui.html&quot;,&quot;/swagger-ui/**&quot;,&quot;/v3/api-docs/**&quot;).permitAll()</span>
+<span class="fc" id="L29">   .requestMatchers(HttpMethod.POST,&quot;/api/login&quot;,&quot;/api/usuarios/registro&quot;).permitAll()</span>
+<span class="fc" id="L30">   .requestMatchers(HttpMethod.GET,&quot;/api/usuarios&quot;,&quot;/api/ventas&quot;).hasAuthority(&quot;ADMIN&quot;)</span>
+<span class="fc" id="L31">   .requestMatchers(HttpMethod.GET,&quot;/api/productos/**&quot;).authenticated()</span>
+<span class="fc" id="L32">   .requestMatchers(&quot;/api/productos/**&quot;).hasAuthority(&quot;ADMIN&quot;)</span>
+<span class="fc" id="L33">   .requestMatchers(HttpMethod.POST,&quot;/api/recompensas/**&quot;,&quot;/api/notificaciones/**&quot;).hasAuthority(&quot;ADMIN&quot;)</span>
+<span class="fc" id="L34">   .requestMatchers(HttpMethod.DELETE,&quot;/api/usuarios/**&quot;,&quot;/api/recompensas/**&quot;,&quot;/api/expedientes/**&quot;).hasAuthority(&quot;ADMIN&quot;)</span>
+<span class="fc" id="L35">   .requestMatchers(HttpMethod.POST,&quot;/api/expedientes/**&quot;).hasAnyAuthority(&quot;ADMIN&quot;,&quot;VETERINARIO&quot;)</span>
+<span class="fc" id="L36">   .requestMatchers(HttpMethod.PUT,&quot;/api/citas/*/estado&quot;).hasAnyAuthority(&quot;ADMIN&quot;,&quot;VETERINARIO&quot;)</span>
+<span class="fc" id="L37">   .anyRequest().authenticated()).oauth2ResourceServer(o-&gt;o.jwt(j-&gt;j.jwtAuthenticationConverter(converter))).build();</span>
+ }
+<span class="fc" id="L39"> @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}</span>
+<span class="fc" id="L40"> @Bean AuthenticationManager authenticationManager(AuthenticationConfiguration c)throws Exception{return c.getAuthenticationManager();}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
