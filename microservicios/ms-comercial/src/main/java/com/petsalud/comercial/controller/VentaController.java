@@ -49,7 +49,7 @@ public class VentaController {
             @Parameter(description = "ID del usuario")
             @RequestParam Long usuarioId,
 
-            @RequestBody List<Long> productosIds) { 
+            @RequestBody List<Long> productosIds) {
         acceso.usuarioId(usuarioId);
 
         Venta nuevaVenta =
@@ -99,7 +99,7 @@ public class VentaController {
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<CollectionModel<EntityModel<Venta>>> listarVentasPorUsuario(
             @Parameter(description = "ID del usuario")
-            @PathVariable Long usuarioId) { 
+            @PathVariable Long usuarioId) {
         acceso.usuarioId(usuarioId);
 
         List<EntityModel<Venta>> ventas =

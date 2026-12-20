@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class MascotaNotificacionServiceTest {
 
-    
+
 
     @Mock
     private NotificacionRepository notificacionRepository;
@@ -33,14 +33,14 @@ class MascotaNotificacionServiceTest {
     @Mock
     private UsuarioRepository usuarioRepository;
 
-    
+
 
     @InjectMocks
     private NotificacionServiceImpl notificacionService;
 
     // DATOS DE PRUEBA
 
-    
+
 
     private Usuario crearUsuario() {
 
@@ -64,25 +64,25 @@ class MascotaNotificacionServiceTest {
     // PRUEBAS UNITARIAS DEL SERVICIO DE MASCOTAS
     // ==========================================
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
+
+
+
+
+
+
+
+
+
+
 
     // ===============================================
     // PRUEBAS UNITARIAS DEL SERVICIO DE NOTIFICACIONES

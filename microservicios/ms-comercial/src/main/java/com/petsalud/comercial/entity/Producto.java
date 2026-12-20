@@ -31,4 +31,3 @@ public class Producto {
 
     private String categoria;
 }
-

@@ -28,7 +28,7 @@ class MascotaNotificacionServiceTest {
     @Mock
     private MascotaRepository mascotaRepository;
 
-    
+
 
     @Mock
     private UsuarioRepository usuarioRepository;
@@ -36,7 +36,7 @@ class MascotaNotificacionServiceTest {
     @InjectMocks
     private MascotaServiceImpl mascotaService;
 
-    
+
 
     // DATOS DE PRUEBA
 
@@ -60,7 +60,7 @@ class MascotaNotificacionServiceTest {
         return usuario;
     }
 
-    
+
 
     // ==========================================
     // PRUEBAS UNITARIAS DEL SERVICIO DE MASCOTAS
@@ -266,25 +266,25 @@ class MascotaNotificacionServiceTest {
     // PRUEBAS UNITARIAS DEL SERVICIO DE NOTIFICACIONES
     // ===============================================
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
 
-    
+
+
+
+
+
+
+
+
+
+
+
 }

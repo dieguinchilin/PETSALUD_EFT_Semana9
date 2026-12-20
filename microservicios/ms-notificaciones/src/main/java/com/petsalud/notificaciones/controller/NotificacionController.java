@@ -47,7 +47,7 @@ public class NotificacionController {
     public ResponseEntity<EntityModel<Notificacion>> enviarNotificacion(
             @Parameter(description = "ID del usuario")
             @PathVariable Long usuarioId,
-            @RequestBody Notificacion notificacion) { 
+            @RequestBody Notificacion notificacion) {
         acceso.usuarioId(usuarioId);
 
         Notificacion nuevaNotificacion =
@@ -95,7 +95,7 @@ public class NotificacionController {
     )
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> listarNotificacionesPorUsuario(
-            @PathVariable Long usuarioId) { 
+            @PathVariable Long usuarioId) {
         acceso.usuarioId(usuarioId);
 
         List<EntityModel<Notificacion>> notificaciones =
@@ -128,7 +128,7 @@ public class NotificacionController {
     )
     @GetMapping("/usuario/{usuarioId}/no-leidas")
     public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> listarNotificacionesNoLeidas(
-            @PathVariable Long usuarioId) { 
+            @PathVariable Long usuarioId) {
         acceso.usuarioId(usuarioId);
 
         List<EntityModel<Notificacion>> notificaciones =

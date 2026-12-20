@@ -48,7 +48,7 @@ public class RecompensaController {
     public ResponseEntity<EntityModel<Recompensa>> agregarRecompensa(
             @Parameter(description = "ID del usuario")
             @PathVariable Long usuarioId,
-            @RequestBody Recompensa recompensa) { 
+            @RequestBody Recompensa recompensa) {
         acceso.usuarioId(usuarioId);
 
         Recompensa nuevaRecompensa =
@@ -98,7 +98,7 @@ public class RecompensaController {
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<CollectionModel<EntityModel<Recompensa>>> listarRecompensasPorUsuario(
             @Parameter(description = "ID del usuario")
-            @PathVariable Long usuarioId) { 
+            @PathVariable Long usuarioId) {
         acceso.usuarioId(usuarioId);
 
         List<EntityModel<Recompensa>> recompensas =

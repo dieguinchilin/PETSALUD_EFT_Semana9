@@ -18,4 +18,3 @@ public class AuthController {
  return Map.of("token",encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue(),"tokenType","Bearer","expiresIn",3600);
  }
 }
-

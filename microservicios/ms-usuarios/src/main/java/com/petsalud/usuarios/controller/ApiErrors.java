@@ -15,4 +15,3 @@ import java.util.Map;
  @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class) ResponseEntity<?> conflict(){return error(HttpStatus.CONFLICT,"Conflicto de datos");}
  private ResponseEntity<?> error(HttpStatusCode s,String m){return ResponseEntity.status(s).body(Map.of("status",s.value(),"message",m));}
 }
-

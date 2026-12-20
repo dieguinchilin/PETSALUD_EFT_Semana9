@@ -169,4 +169,3 @@ Las bases H2 funcionan en memoria.
 - OpenAPI: documentacion/
 - JaCoCo: documentacion/jacoco/
 - Codigo y pruebas: microservicios/
-

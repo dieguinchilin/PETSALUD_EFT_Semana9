@@ -51,4 +51,3 @@ public class UsuarioDetails implements UserDetails {
         return true; // Puedes implementar lÃ³gica adicional si es necesario
     }
 }
-

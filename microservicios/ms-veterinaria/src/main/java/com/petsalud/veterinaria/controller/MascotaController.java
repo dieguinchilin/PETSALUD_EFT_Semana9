@@ -46,7 +46,7 @@ public class MascotaController {
     @PostMapping("/propietario/{propietarioId}")
     public ResponseEntity<EntityModel<Mascota>> registrarMascota(
             @PathVariable Long propietarioId,
-            @RequestBody Mascota mascota) { 
+            @RequestBody Mascota mascota) {
         acceso.usuarioId(propietarioId);
 
         Mascota nuevaMascota =
@@ -127,7 +127,7 @@ public class MascotaController {
     @GetMapping("/propietario/{propietarioId}")
     public ResponseEntity<CollectionModel<EntityModel<Mascota>>>
             listarMascotasPorPropietario(
-                    @PathVariable Long propietarioId) { 
+                    @PathVariable Long propietarioId) {
         acceso.usuarioId(propietarioId);
 
         List<EntityModel<Mascota>> mascotas =

@@ -77,4 +77,3 @@ public class VentaServiceImpl implements VentaService {
         return ventaRepository.findAll();
     }
 }
-
