@@ -137,3 +137,36 @@ modular, no a microservicios desplegados independientemente.
 Diego Covarrubias Candia
 
 Duoc UC - EFT Semana 9
+## EFT Semana 9 - PETSALUD
+
+Estudiante: Diego Covarrubias Candia
+Duoc UC
+
+### Microservicios
+
+- Usuarios: puerto 8084
+- Veterinaria: puerto 8081
+- Comercial: puerto 8082
+- Notificaciones: puerto 8083
+
+### Resultados
+
+- Usuarios: 31 pruebas, cobertura 75.63%
+- Veterinaria: 77 pruebas, cobertura 75.02%
+- Comercial: 54 pruebas, cobertura 84.60%
+- Notificaciones: 29 pruebas, cobertura 78.84%
+- Total: 191 pruebas aprobadas, sin fallos ni errores.
+
+### Ejecucion
+
+Utilizar Java 17 y Maven Wrapper.
+Configurar PETSALUD_JWT_SECRET con una misma clave Base64 de 32 bytes para los cuatro servicios.
+Ejecutar cada microservicio mediante spring-boot:run.
+Las bases H2 funcionan en memoria.
+
+### Evidencias
+
+- OpenAPI: documentacion/
+- JaCoCo: documentacion/jacoco/
+- Codigo y pruebas: microservicios/
+
